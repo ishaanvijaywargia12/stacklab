@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --color-canvas: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-border: #e2e0d9;
+  --color-ink: #14161a;
+  --color-muted: #6b7078;
+
+  /* Component-state colors: used consistently everywhere a component's simulation state is shown. */
+  --color-state-idle: #9a9da3;
+  --color-state-waiting: #c98a2e;
+  --color-state-active: #2f6fed;
+  --color-state-success: #1f8a56;
+  --color-state-warning: #c98a2e;
+  --color-state-failed: #d1453d;
+  --color-state-bypassed: #9a9da3;
+  --color-state-recovering: #7b5fd9;
+}
+
+[data-theme="dark"] {
+  --color-canvas: #101216;
+  --color-surface: #171a20;
+  --color-surface-raised: #1d2129;
+  --color-border: #2b303a;
+  --color-ink: #f1f2f4;
+  --color-muted: #9aa1ab;
+
+  --color-state-idle: #6b7078;
+  --color-state-waiting: #e0a541;
+  --color-state-active: #5b8ff9;
+  --color-state-success: #35c281;
+  --color-state-warning: #e0a541;
+  --color-state-failed: #ef5b52;
+  --color-state-bypassed: #6b7078;
+  --color-state-recovering: #9c85ea;
+}
+
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-border: var(--color-border);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+
+  --color-state-idle: var(--color-state-idle);
+  --color-state-waiting: var(--color-state-waiting);
+  --color-state-active: var(--color-state-active);
+  --color-state-success: var(--color-state-success);
+  --color-state-warning: var(--color-state-warning);
+  --color-state-failed: var(--color-state-failed);
+  --color-state-bypassed: var(--color-state-bypassed);
+  --color-state-recovering: var(--color-state-recovering);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-state-active);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion,
+.reduced-motion * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
