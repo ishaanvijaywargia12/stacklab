@@ -8,6 +8,7 @@ import { chapter5 } from "./foundations/chapter5";
 import { chapter6 } from "./foundations/chapter6";
 import { chapter7 } from "./foundations/chapter7";
 import { chapter8 } from "./foundations/chapter8";
+import { systemDesignModule } from "./systemDesign";
 
 export const foundationsModule: LearningModule = {
   id: "foundations",
@@ -28,13 +29,6 @@ export const foundationsModule: LearningModule = {
 };
 
 export const futureModules: LearningModule[] = [
-  {
-    id: "system-design",
-    title: "System Design",
-    status: "comingLater",
-    tagline: "Designing systems from requirements to trade-offs.",
-    chapters: [],
-  },
   {
     id: "backend",
     title: "Backend",
@@ -72,7 +66,32 @@ export const futureModules: LearningModule[] = [
   },
 ];
 
+export const activeModules: LearningModule[] = [
+  foundationsModule,
+  systemDesignModule,
+];
+
 export const allModules: LearningModule[] = [
   foundationsModule,
+  systemDesignModule,
   ...futureModules,
 ];
+
+export { systemDesignModule };
+
+/** Every chapter across every active (non-"coming later") module, used by cross-module views like review/summary that shouldn't care which module a lesson belongs to. */
+export function allActiveChapters() {
+  return activeModules.flatMap((module) => module.chapters);
+}
+
+export function getModuleById(moduleId: string): LearningModule | undefined {
+  return allModules.find((module) => module.id === moduleId);
+}
+
+export function moduleIdForChapter(chapterId: string): string {
+  return (
+    activeModules.find((module) =>
+      module.chapters.some((chapter) => chapter.id === chapterId),
+    )?.id ?? foundationsModule.id
+  );
+}

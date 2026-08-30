@@ -26,6 +26,7 @@ export const chapter3: Chapter = {
         "query",
         "transaction",
         "sqlVsNoSql",
+        "connectionPooling",
       ],
       scenario: {
         id: "ch3-scenario-1",
@@ -104,6 +105,30 @@ export const chapter3: Chapter = {
               correct: false,
               feedback:
                 "More columns don't speed up a search on an existing column — they're unrelated to how title lookups are found.",
+            },
+          ],
+        },
+        {
+          id: "ch3-kc-pooling",
+          kind: "selectRecovery",
+          prompt:
+            "The backend scales from 3 to 15 instances, and the database starts rejecting new connections with a 'too many clients' error even though its CPU is nearly idle. What's the appropriate fix?",
+          conceptIds: ["connectionPooling"],
+          options: [
+            {
+              id: "a",
+              label: "Give the database more CPU and memory",
+              correct: false,
+              feedback:
+                "The database isn't struggling to do work — it's out of available connection slots. More compute doesn't create more connection capacity by itself.",
+            },
+            {
+              id: "b",
+              label:
+                "Reduce each instance's connection pool size, or add a shared external connection pooler",
+              correct: true,
+              feedback:
+                "Correct. 15 instances each opening their own pool can multiply out past the database's max-connections limit — the fix targets connection count, not raw compute.",
             },
           ],
         },

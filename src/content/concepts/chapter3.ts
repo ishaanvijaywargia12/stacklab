@@ -372,4 +372,55 @@ export const chapter3Concepts: Concept[] = [
       ],
     },
   },
+  {
+    id: "connectionPooling",
+    name: "Connection pooling",
+    category: "Databases",
+    oneLiner:
+      "A connection pool keeps a small set of database connections open and reused, instead of opening and closing a new one for every request.",
+    simple: {
+      explanation:
+        "Opening a fresh database connection is surprisingly slow and expensive to do for every single request. A connection pool keeps a handful of connections open ahead of time and hands them out and takes them back as requests need them.",
+      analogy:
+        "Like a shared pool of taxis waiting at a stand, instead of building a brand-new car from scratch every time someone needs a ride.",
+      example:
+        "The backend keeps 10 open connections to the database and borrows one for each incoming request, returning it when done.",
+    },
+    technical: {
+      explanation:
+        "Establishing a new database connection involves a TCP handshake, authentication, and session setup on the database side — real, measurable overhead if repeated per request. A connection pool amortizes that cost by maintaining a fixed (or bounded, elastically-sized) set of live connections that requests borrow and return.",
+      dataFlow:
+        "Request arrives → application borrows an idle connection from the pool (or waits/queues if none are free) → query runs on that connection → connection is returned to the pool, not closed.",
+      tradeoffs: [
+        "A pool sized too small causes requests to queue waiting for a free connection under load; sized too large, it can overwhelm the database, which itself has a maximum connection limit.",
+      ],
+      failureBehavior:
+        "If the pool is exhausted (every connection is busy) and the wait queue is also full, new requests fail or time out even though the database itself may have spare capacity — the bottleneck is the pool's size, not the database.",
+    },
+    whenUnnecessary:
+      "A short-lived script or a serverless function that makes one query and exits gets little benefit from maintaining a pool across invocations it won't reuse.",
+    commonFailure:
+      "Forgetting to return a borrowed connection to the pool (a connection leak), which slowly exhausts the pool until the application can no longer serve any database-backed request.",
+    relatedConceptIds: ["database", "backend", "horizontalScaling"],
+    resources: [
+      {
+        label: "PostgreSQL: Connection pooling",
+        url: "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+        source: "PostgreSQL Docs",
+      },
+    ],
+    interview: {
+      foundationalQuestion:
+        "Why is opening a new database connection per request considered expensive?",
+      scenarioQuestion:
+        "After scaling from 3 to 15 backend instances, the database starts rejecting connections with 'too many clients.' What's the likely cause?",
+      commonWeakAnswer:
+        '"The database needs more resources" without considering connection limits.',
+      strongAnswerPoints: [
+        "Each instance likely opens its own connection pool, and 15 instances × a pool size per instance can exceed the database's max connection limit",
+        "The fix is usually reducing per-instance pool size, or introducing a shared external connection pooler in front of the database",
+        "This is a direct consequence of horizontal scaling that's easy to overlook until it's hit in production",
+      ],
+    },
+  },
 ];

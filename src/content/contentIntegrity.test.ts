@@ -1,23 +1,45 @@
 import { describe, expect, it } from "vitest";
 
 import { allConcepts, conceptsById } from "@/content/concepts";
-import { foundationsModule } from "@/content/modules";
+import {
+  allActiveChapters,
+  foundationsModule,
+  systemDesignModule,
+} from "@/content/modules";
 import { getScenario } from "@/simulation/scenarios";
-import type { ConnectCheck, OrderCheck } from "@/types/content";
+import type {
+  ClickTargetCheck,
+  ConnectCheck,
+  OrderCheck,
+} from "@/types/content";
 
-describe("content integrity: Foundations module", () => {
-  it("has exactly 8 chapters", () => {
+const chapters = allActiveChapters();
+
+describe("content integrity: all active modules", () => {
+  it("Foundations has exactly 8 chapters and System Design has exactly 5", () => {
     expect(foundationsModule.chapters).toHaveLength(8);
+    expect(systemDesignModule.chapters).toHaveLength(5);
   });
 
   it("every chapter has at least one lesson", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       expect(chapter.lessons.length).toBeGreaterThan(0);
     }
   });
 
+  it("every lesson has either a scenario or a custom interactive experience", () => {
+    for (const chapter of chapters) {
+      for (const lesson of chapter.lessons) {
+        expect(
+          Boolean(lesson.scenario) || Boolean(lesson.customInteractiveId),
+          `lesson "${lesson.id}" has neither a scenario nor a customInteractiveId — it would render with no Interact step`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it("every lesson concept id refers to a real concept", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         for (const conceptId of lesson.conceptIds) {
           expect(
@@ -30,7 +52,7 @@ describe("content integrity: Foundations module", () => {
   });
 
   it("every knowledge check concept id refers to a real concept", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         for (const check of lesson.knowledgeChecks) {
           for (const conceptId of check.conceptIds) {
@@ -45,7 +67,7 @@ describe("content integrity: Foundations module", () => {
   });
 
   it("every lesson scenario resolves to a registered simulation scenario", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         if (!lesson.scenario) continue;
         const scenario = getScenario(lesson.scenario.simulationId);
@@ -58,7 +80,7 @@ describe("content integrity: Foundations module", () => {
   });
 
   it("every scenario default variant key exists among its variants", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         if (!lesson.scenario) continue;
         const scenario = getScenario(lesson.scenario.simulationId)!;
@@ -71,7 +93,7 @@ describe("content integrity: Foundations module", () => {
   });
 
   it("every scenario parameter default value is one of its own options", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         if (!lesson.scenario) continue;
         const scenario = getScenario(lesson.scenario.simulationId)!;
@@ -87,7 +109,7 @@ describe("content integrity: Foundations module", () => {
   });
 
   it("every scenario component references a real concept for the inspector", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         if (!lesson.scenario) continue;
         const scenario = getScenario(lesson.scenario.simulationId)!;
@@ -102,7 +124,7 @@ describe("content integrity: Foundations module", () => {
   });
 
   it("every scenario edge connects two real components", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         if (!lesson.scenario) continue;
         const scenario = getScenario(lesson.scenario.simulationId)!;
@@ -123,8 +145,31 @@ describe("content integrity: Foundations module", () => {
     }
   });
 
+  it("ClickTargetCheck target components exist in the check's scenario", () => {
+    for (const chapter of chapters) {
+      for (const lesson of chapter.lessons) {
+        for (const check of lesson.knowledgeChecks) {
+          if (!["findBottleneck", "break"].includes(check.kind)) continue;
+          const clickCheck = check as ClickTargetCheck;
+          expect(
+            lesson.scenario,
+            `check "${check.id}" is a click-target check but its lesson has no scenario`,
+          ).toBeDefined();
+          const scenario = getScenario(lesson.scenario!.simulationId)!;
+          const componentIds = new Set(scenario.components.map((c) => c.id));
+          for (const targetId of clickCheck.targetComponentIds) {
+            expect(
+              componentIds.has(targetId),
+              `check "${check.id}" targets unknown component "${targetId}"`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
   it("OrderCheck items have at least 2 entries and no duplicate ids", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         for (const check of lesson.knowledgeChecks) {
           if (!["order", "trace", "reconstruct"].includes(check.kind)) continue;
@@ -139,7 +184,7 @@ describe("content integrity: Foundations module", () => {
   });
 
   it("ConnectCheck answers map every left id to a real right id", () => {
-    for (const chapter of foundationsModule.chapters) {
+    for (const chapter of chapters) {
       for (const lesson of chapter.lessons) {
         for (const check of lesson.knowledgeChecks) {
           if (!["connect", "label"].includes(check.kind)) continue;
@@ -165,9 +210,18 @@ describe("content integrity: Foundations module", () => {
     }
   });
 
-  it("has no duplicate concept ids across all chapters", () => {
+  it("has no duplicate concept ids across all modules", () => {
     const ids = allConcepts.map((concept) => concept.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("has no duplicate chapter or lesson ids across all modules", () => {
+    const chapterIds = chapters.map((chapter) => chapter.id);
+    expect(new Set(chapterIds).size).toBe(chapterIds.length);
+    const lessonIds = chapters.flatMap((chapter) =>
+      chapter.lessons.map((lesson) => lesson.id),
+    );
+    expect(new Set(lessonIds).size).toBe(lessonIds.length);
   });
 
   it("simple and technical explanations are meaningfully different text for every concept", () => {

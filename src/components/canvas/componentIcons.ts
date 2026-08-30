@@ -5,6 +5,7 @@ import {
   Cog,
   Cpu,
   Database,
+  Gauge,
   Globe,
   HardDrive,
   ListOrdered,
@@ -13,6 +14,7 @@ import {
   Route,
   Server,
   Shuffle,
+  Signpost,
   Zap,
 } from "lucide-react";
 
@@ -34,4 +36,6 @@ export const COMPONENT_ICON: Record<ComponentKind, typeof Monitor> = {
   cdn: Cloud,
   monitoring: Activity,
   externalProvider: Mail,
+  rateLimiter: Gauge,
+  router: Signpost,
 };

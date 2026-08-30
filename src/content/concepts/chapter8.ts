@@ -386,4 +386,60 @@ export const chapter8Concepts: Concept[] = [
       ],
     },
   },
+  {
+    id: "slaSloErrorBudget",
+    name: "SLA, SLO, and error budgets",
+    category: "Reliability",
+    oneLiner:
+      "An SLO is the reliability target you aim for internally; an SLA is the reliability promise you make externally, usually with consequences if you miss it.",
+    simple: {
+      explanation:
+        "An SLO ('service level objective') is a goal like '99.9% of requests succeed this month.' An SLA ('service level agreement') is that same kind of promise made to a customer, often in a contract, with a penalty if it's broken. The gap between 100% and your target is called your error budget — how much failure you're allowed before you've broken your own goal.",
+      analogy:
+        "An SLO is like a personal goal to be on time 95% of the days you commute; an SLA is promising your boss the same thing in writing, with a real consequence if you fall short.",
+      example:
+        "A 99.9% monthly SLO for the notes app allows about 43 minutes of downtime a month before the target is missed.",
+    },
+    technical: {
+      explanation:
+        "An SLI (service level indicator) is the actual measured metric (e.g. successful-request ratio). An SLO is a target value for that SLI. An SLA wraps an SLO in a business/contractual commitment, typically with financial or contractual consequences for breach. The error budget is 100% minus the SLO, expressed as an allowed amount of failure over a time window.",
+      dataFlow:
+        "Metrics collection (SLI) → compared against a target (SLO) over a rolling window → burn-rate alerts fire well before the error budget is exhausted, ideally before an SLA is ever at risk.",
+      tradeoffs: [
+        "A stricter SLO demands more redundancy, testing, and operational rigor — and therefore more cost and slower release velocity — so the target should match what the system and its users actually need, not be maximized by default.",
+      ],
+      failureBehavior:
+        "Once an error budget is exhausted for its window, many teams deliberately slow down risky releases until reliability recovers — the budget is meant to be spent deliberately, not just watched.",
+    },
+    commonlyConfusedWith: [
+      {
+        conceptId: "availability",
+        distinction:
+          "Availability is the underlying property being measured; an SLO is a specific numeric target for it, and an SLA is that target turned into an external commitment.",
+      },
+    ],
+    whenUnnecessary:
+      "An internal tool or an early-stage prototype with no paying customers usually doesn't need a formal SLA, and can operate with a loose or even undefined SLO until reliability actually matters to someone.",
+    relatedConceptIds: ["availability", "metrics", "alerts"],
+    resources: [
+      {
+        label: "MDN: Reliability engineering context (Glossary)",
+        url: "https://developer.mozilla.org/en-US/docs/Glossary/Availability",
+        source: "MDN",
+      },
+    ],
+    interview: {
+      foundationalQuestion:
+        "What's the difference between an SLI, an SLO, and an SLA?",
+      scenarioQuestion:
+        "Your team has a 99.9% SLO and you're already at 0.08% errors for the month with two weeks left. What should that change about how you operate?",
+      commonWeakAnswer:
+        '"Nothing, we\'re still under the target" — ignoring how close the budget is to being spent.',
+      strongAnswerPoints: [
+        "0.08% against a 0.1% allowed error budget means the budget is nearly exhausted",
+        "Many teams would pause risky deploys or feature launches until the window resets or reliability improves",
+        "This is the practical purpose of an error budget: it turns an abstract reliability goal into a concrete, actionable signal for release decisions",
+      ],
+    },
+  },
 ];

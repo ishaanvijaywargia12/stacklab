@@ -20,7 +20,9 @@ export type ComponentKind =
   | "objectStorage"
   | "cdn"
   | "monitoring"
-  | "externalProvider";
+  | "externalProvider"
+  | "rateLimiter"
+  | "router";
 
 export type ExplanationLevel = "simple" | "technical";
 
@@ -197,6 +199,15 @@ export interface Lesson {
   motivation: string;
   conceptIds: string[];
   scenario?: Scenario;
+  /**
+   * Escape hatch for the rare lesson whose interactive experience genuinely
+   * isn't a request-flow simulation (e.g. capacity estimation is a
+   * calculator exercise, not components/edges/steps). LessonView renders a
+   * specific bespoke component for a known id instead of ScenarioPlayer.
+   * Deliberately not a generic plugin system — one concrete exception,
+   * not an abstraction for hypothetical future ones.
+   */
+  customInteractiveId?: "estimation-workbench";
   knowledgeChecks: KnowledgeCheck[];
 }
 

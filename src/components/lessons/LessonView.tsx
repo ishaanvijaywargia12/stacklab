@@ -6,6 +6,7 @@ import { useProgressStore } from "@/progress/store";
 import { getScenario } from "@/simulation/scenarios";
 import type { Chapter, Lesson } from "@/types/content";
 
+import { EstimationWorkbench } from "./EstimationWorkbench";
 import { ScenarioPlayer } from "./ScenarioPlayer";
 
 function SectionLabel({ step, title }: { step: string; title: string }) {
@@ -88,6 +89,16 @@ export function LessonView({
             </div>
           </section>
         )}
+
+      {lesson.customInteractiveId === "estimation-workbench" && (
+        <section className="space-y-3">
+          <SectionLabel
+            step="Interact & Observe"
+            title="Estimation workbench"
+          />
+          <EstimationWorkbench />
+        </section>
+      )}
 
       {scenario && (
         <section className="space-y-3">

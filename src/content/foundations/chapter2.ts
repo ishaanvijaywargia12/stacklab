@@ -25,6 +25,7 @@ export const chapter2: Chapter = {
         "repository",
         "validation",
         "authNvsAuthZ",
+        "cors",
       ],
       scenario: {
         id: "ch2-scenario-1",
@@ -98,6 +99,33 @@ export const chapter2: Chapter = {
               correct: true,
               feedback:
                 "Correct. The server is the real trust boundary — client-side validation is a UX nicety, not a guarantee.",
+            },
+          ],
+        },
+        {
+          id: "ch2-kc-cors",
+          kind: "correct",
+          prompt:
+            'A request from the notes frontend to a separately-hosted API fails in the browser console with a CORS error, but the team\'s server logs show the request was received and answered with a 200. A teammate says: "the backend must be broken."',
+          conceptIds: ["cors"],
+          flawedStatement:
+            "A CORS error in the browser means the server failed to handle the request.",
+          options: [
+            {
+              id: "a",
+              label:
+                "The backend is broken — a 200 in the logs must be a different request",
+              correct: false,
+              feedback:
+                "CORS is enforced by the browser after the server has already responded — the server can log a completely normal success while the browser still withholds that response from the page's own JavaScript.",
+            },
+            {
+              id: "b",
+              label:
+                "The server responded fine; the browser is blocking the frontend's JavaScript from reading that response",
+              correct: true,
+              feedback:
+                "Correct. The fix is adding the right Access-Control-Allow-Origin (and related) headers to the server's response, not debugging the backend logic itself.",
             },
           ],
         },

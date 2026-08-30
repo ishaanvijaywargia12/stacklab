@@ -1,6 +1,6 @@
 import { Button } from "@/components/common/Button";
 import { getConcept } from "@/content/concepts";
-import { foundationsModule } from "@/content/modules";
+import { allActiveChapters } from "@/content/modules";
 import { getWeakConceptIds, selectReviewLessons } from "@/progress/reviewQueue";
 import { useProgressStore } from "@/progress/store";
 import type { Chapter, Lesson } from "@/types/content";
@@ -12,10 +12,7 @@ export function ReviewWeakAreasView({
 }) {
   const progress = useProgressStore();
   const weakConceptIds = getWeakConceptIds(progress);
-  const reviewLessons = selectReviewLessons(
-    foundationsModule.chapters,
-    progress,
-  );
+  const reviewLessons = selectReviewLessons(allActiveChapters(), progress);
 
   if (weakConceptIds.length === 0) {
     return (
@@ -59,7 +56,7 @@ export function ReviewWeakAreasView({
           Suggested lessons to revisit
         </p>
         {reviewLessons.map((lesson) => {
-          const chapter = foundationsModule.chapters.find((candidate) =>
+          const chapter = allActiveChapters().find((candidate) =>
             candidate.lessons.some((item) => item.id === lesson.id),
           )!;
           return (

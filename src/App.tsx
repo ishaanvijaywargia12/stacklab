@@ -8,7 +8,12 @@ import { TopNav } from "@/components/layout/TopNav";
 import { InterviewReadinessView } from "@/components/session/InterviewReadinessView";
 import { ReviewWeakAreasView } from "@/components/session/ReviewWeakAreasView";
 import { SessionSummaryView } from "@/components/session/SessionSummaryView";
-import { allModules, foundationsModule } from "@/content/modules";
+import {
+  allModules,
+  foundationsModule,
+  getModuleById,
+  moduleIdForChapter,
+} from "@/content/modules";
 import { getConcept } from "@/content/concepts";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { usePreferencesStore } from "@/hooks/usePreferencesStore";
@@ -23,7 +28,15 @@ function App() {
   const theme = usePreferencesStore((state) => state.theme);
 
   const progress = useProgressStore();
-  const [activeModuleId, setActiveModuleId] = useState("foundations");
+  const [activeModuleId, setActiveModuleId] = useState(() =>
+    moduleIdForChapter(
+      progress.currentChapterId || foundationsModule.chapters[0].id,
+    ),
+  );
+  const activeModule = useMemo(
+    () => getModuleById(activeModuleId) ?? foundationsModule,
+    [activeModuleId],
+  );
   const [activeChapterId, setActiveChapterId] = useState(
     () => progress.currentChapterId || foundationsModule.chapters[0].id,
   );
@@ -45,10 +58,9 @@ function App() {
 
   const activeChapter = useMemo<Chapter>(
     () =>
-      foundationsModule.chapters.find(
-        (chapter) => chapter.id === activeChapterId,
-      ) ?? foundationsModule.chapters[0],
-    [activeChapterId],
+      activeModule.chapters.find((chapter) => chapter.id === activeChapterId) ??
+      activeModule.chapters[0],
+    [activeModule, activeChapterId],
   );
   const activeLesson = useMemo<Lesson>(
     () =>
@@ -58,6 +70,7 @@ function App() {
   );
 
   function openLesson(chapter: Chapter, lesson: Lesson) {
+    setActiveModuleId(moduleIdForChapter(chapter.id));
     setActiveChapterId(chapter.id);
     setActiveLessonId(lesson.id);
     progress.setCurrentChapter(chapter.id);
@@ -66,7 +79,7 @@ function App() {
   }
 
   function handleSelectChapter(chapterId: string) {
-    const chapter = foundationsModule.chapters.find(
+    const chapter = activeModule.chapters.find(
       (candidate) => candidate.id === chapterId,
     );
     if (!chapter) return;
@@ -104,7 +117,8 @@ function App() {
   );
   const roadmapPanel = (
     <RoadmapSidebar
-      chapters={foundationsModule.chapters}
+      chapters={activeModule.chapters}
+      moduleTitle={activeModule.title}
       activeChapterId={activeChapterId}
       onSelectChapter={handleSelectChapter}
       onReviewWeakAreas={() => {
@@ -121,11 +135,11 @@ function App() {
         modules={allModules}
         activeModuleId={activeModuleId}
         onSelectModule={(moduleId) => {
-          const module = allModules.find(
-            (candidate) => candidate.id === moduleId,
-          );
+          const module = getModuleById(moduleId);
           if (module?.status === "active") {
             setActiveModuleId(moduleId);
+            setActiveChapterId(module.chapters[0].id);
+            setActiveLessonId(module.chapters[0].lessons[0].id);
             setMainView("lesson");
           }
         }}

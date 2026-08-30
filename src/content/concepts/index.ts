@@ -8,6 +8,11 @@ import { chapter5Concepts } from "./chapter5";
 import { chapter6Concepts } from "./chapter6";
 import { chapter7Concepts } from "./chapter7";
 import { chapter8Concepts } from "./chapter8";
+import { sdChapter1Concepts } from "./sdChapter1";
+import { sdChapter2Concepts } from "./sdChapter2";
+import { sdChapter3Concepts } from "./sdChapter3";
+import { sdChapter4Concepts } from "./sdChapter4";
+import { sdChapter5Concepts } from "./sdChapter5";
 
 export const allConcepts: Concept[] = [
   ...chapter1Concepts,
@@ -18,6 +23,11 @@ export const allConcepts: Concept[] = [
   ...chapter6Concepts,
   ...chapter7Concepts,
   ...chapter8Concepts,
+  ...sdChapter1Concepts,
+  ...sdChapter2Concepts,
+  ...sdChapter3Concepts,
+  ...sdChapter4Concepts,
+  ...sdChapter5Concepts,
 ];
 
 export const conceptsById: Record<string, Concept> = Object.fromEntries(

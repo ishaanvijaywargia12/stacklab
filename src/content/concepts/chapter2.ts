@@ -406,4 +406,62 @@ export const chapter2Concepts: Concept[] = [
       ],
     },
   },
+  {
+    id: "cors",
+    name: "CORS",
+    category: "Security",
+    oneLiner:
+      "CORS is the browser rule that blocks a page from one origin reading responses from a different origin, unless that origin explicitly allows it.",
+    simple: {
+      explanation:
+        "If the notes frontend runs at notes.example.com and the backend API runs at api.example.com, the browser treats those as different websites by default and blocks the frontend's JavaScript from reading the API's response — unless the API says it's okay.",
+      analogy:
+        "Like a building that won't let a courier from one company drop off a package for another company's tenant unless that tenant has pre-approved that courier by name.",
+      example:
+        "A fetch() from notes.example.com to api.example.com fails in the browser console with a CORS error until the API adds an Access-Control-Allow-Origin header.",
+    },
+    technical: {
+      explanation:
+        "CORS (Cross-Origin Resource Sharing) is enforced entirely by the browser, not the server — the request often still reaches the server and can even execute, but the browser withholds the response from the calling JavaScript unless the server's response headers explicitly permit that origin. For non-simple requests (custom headers, non-GET/POST methods), the browser first sends an OPTIONS preflight request to check permission before sending the real one.",
+      dataFlow:
+        "Browser JS calls fetch() across origins → browser sends an OPTIONS preflight (if needed) → server responds with Access-Control-Allow-Origin (and related headers) → browser either allows or blocks the actual request/response from reaching the calling code.",
+      tradeoffs: [
+        "CORS is a browser-enforced client-side protection — it does nothing to stop a non-browser client (like a server-to-server call or curl) from reaching the same endpoint, so it is not a substitute for real server-side authentication and authorization.",
+      ],
+      failureBehavior:
+        "A missing or misconfigured CORS header doesn't fail the request on the server — the server can log it as a normal, successful response — the browser simply refuses to hand that response to the page's JavaScript, which is why CORS errors are often confusing to debug from the backend alone.",
+    },
+    commonlyConfusedWith: [
+      {
+        conceptId: "authNvsAuthZ",
+        distinction:
+          "CORS controls which origins a browser will let read a response at all; it says nothing about who the request is coming from or what they're allowed to do — that's still authentication and authorization's job.",
+      },
+    ],
+    whenUnnecessary:
+      "When the frontend and backend are served from the same origin (same scheme, host, and port), CORS never comes into play.",
+    commonFailure:
+      "Setting Access-Control-Allow-Origin: * on an endpoint that also relies on cookies for authentication — wildcard origins cannot be combined with credentialed requests, so this silently breaks logged-in API calls.",
+    relatedConceptIds: ["frontend", "backend", "http", "headers"],
+    resources: [
+      {
+        label: "MDN: Cross-Origin Resource Sharing (CORS)",
+        url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+        source: "MDN",
+      },
+    ],
+    interview: {
+      foundationalQuestion:
+        "What is CORS, and which side — client or server — actually enforces it?",
+      scenarioQuestion:
+        "A teammate says a CORS error means the backend is down. Is that right?",
+      commonWeakAnswer:
+        '"Yes, a CORS error means the server rejected the request" — treating it as a server-side failure.',
+      strongAnswerPoints: [
+        "The server may have processed the request completely normally",
+        "CORS is enforced by the browser, which withholds the response from the page's JavaScript",
+        "The fix lives in the server's response headers (Access-Control-Allow-Origin and related), not in restarting anything",
+      ],
+    },
+  },
 ];

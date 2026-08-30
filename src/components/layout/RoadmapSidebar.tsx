@@ -6,12 +6,14 @@ import type { Chapter } from "@/types/content";
 
 export function RoadmapSidebar({
   chapters,
+  moduleTitle,
   activeChapterId,
   onSelectChapter,
   onReviewWeakAreas,
   reviewAvailable,
 }: {
   chapters: Chapter[];
+  moduleTitle: string;
   activeChapterId: string;
   onSelectChapter: (chapterId: string) => void;
   onReviewWeakAreas: () => void;
@@ -23,11 +25,11 @@ export function RoadmapSidebar({
 
   return (
     <nav
-      aria-label="Foundations roadmap"
+      aria-label={`${moduleTitle} roadmap`}
       className="flex h-full flex-col overflow-y-auto p-3"
     >
       <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wide text-muted">
-        Foundations roadmap
+        {moduleTitle} roadmap
       </p>
       <ul className="space-y-1">
         {chapters.map((chapter) => {

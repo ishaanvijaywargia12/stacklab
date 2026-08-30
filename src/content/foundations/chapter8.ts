@@ -29,6 +29,7 @@ export const chapter8: Chapter = {
         "healthCheck",
         "rollback",
         "deploySuccessVsHealth",
+        "slaSloErrorBudget",
       ],
       scenario: {
         id: "ch8-scenario-1",
@@ -223,6 +224,31 @@ export const chapter8: Chapter = {
               correct: true,
               feedback:
                 "Correct. Post-deploy health checks, metrics, and alerts are what actually confirm application health — not the deploy step itself.",
+            },
+          ],
+        },
+        {
+          id: "ch8-kc-sla",
+          kind: "compare",
+          prompt:
+            "The notes app has a 99.9% monthly SLO and is already at 0.08% errors with two weeks left in the month. What should that change about how the team operates?",
+          conceptIds: ["slaSloErrorBudget"],
+          options: [
+            {
+              id: "a",
+              label:
+                "Nothing — 0.08% is still under the 0.1% allowed, so there's no reason to change anything",
+              correct: false,
+              feedback:
+                "Being under the limit isn't the same as having room left — 0.08% against a 0.1% budget means the error budget for the month is nearly spent.",
+            },
+            {
+              id: "b",
+              label:
+                "Treat the error budget as nearly exhausted and slow down risky releases until it resets or reliability improves",
+              correct: true,
+              feedback:
+                "Correct. This is the practical point of an error budget: it turns an abstract reliability target into a concrete signal for release decisions, not just a number to watch.",
             },
           ],
         },
