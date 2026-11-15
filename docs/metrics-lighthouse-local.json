@@ -1,0 +1,96 @@
+{
+  "note": "Local run against dist/ served with gzip on localhost; not a deployed URL.",
+  "url": "http://localhost:4180/",
+  "runs": 5,
+  "date": "2026-11-15T08:49:20.843Z",
+  "mobile": {
+    "scoresPerRun": {
+      "performance": [
+        95,
+        97,
+        97,
+        97,
+        97
+      ],
+      "accessibility": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "best-practices": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "seo": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "medianScores": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "medianMetrics": {
+      "fcp": 752,
+      "lcp": 2607,
+      "tbt": 0,
+      "cls": 0,
+      "si": 1106
+    }
+  },
+  "desktop": {
+    "scoresPerRun": {
+      "performance": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "accessibility": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "best-practices": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "seo": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "medianScores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "medianMetrics": {
+      "fcp": 202,
+      "lcp": 657,
+      "tbt": 0,
+      "cls": 0.004,
+      "si": 352
+    }
+  }
+}

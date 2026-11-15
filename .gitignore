@@ -26,3 +26,4 @@ docs/bundle-treemap.html
 coverage
 playwright-report
 test-results
+.lighthouseci

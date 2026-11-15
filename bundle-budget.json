@@ -1,1 +1,4 @@
-{ "initialJsGzipBytes": 80000, "comment": "Gzipped (level 9) JS referenced by dist/index.html. Measured 2026-11-15 after code-splitting: see docs/metrics-bundle-after.json. Checked by `npm run bundle:check`." }
+{
+  "initialJsGzipBytes": 80000,
+  "comment": "Gzipped (level 9) JS referenced by dist/index.html. Measured 2026-11-15 after code-splitting: see docs/metrics-bundle-after.json. Checked by `npm run bundle:check`."
+}
