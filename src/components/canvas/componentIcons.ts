@@ -1,10 +1,12 @@
 import {
   Activity,
   Archive,
+  BrainCircuit,
   Cloud,
   Cog,
   Cpu,
   Database,
+  DatabaseZap,
   Gauge,
   Globe,
   HardDrive,
@@ -14,7 +16,9 @@ import {
   Route,
   Server,
   Shuffle,
+  ShieldCheck,
   Signpost,
+  Wrench,
   Zap,
 } from "lucide-react";
 
@@ -38,4 +42,8 @@ export const COMPONENT_ICON: Record<ComponentKind, typeof Monitor> = {
   externalProvider: Mail,
   rateLimiter: Gauge,
   router: Signpost,
+  vectorStore: DatabaseZap,
+  llm: BrainCircuit,
+  tool: Wrench,
+  gate: ShieldCheck,
 };

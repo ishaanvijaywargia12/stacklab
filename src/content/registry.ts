@@ -17,6 +17,7 @@ const loaders: Record<string, () => Promise<{ moduleContent: ModuleContent }>> =
   {
     foundations: () => import("./foundations"),
     "system-design": () => import("./systemDesign"),
+    "applied-ai": () => import("./appliedAi"),
   };
 
 const loaded = new Map<string, ModuleContent>();

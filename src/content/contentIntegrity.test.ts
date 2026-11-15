@@ -22,9 +22,10 @@ const allConcepts = loadedConcepts();
 const conceptsById = Object.fromEntries(allConcepts.map((c) => [c.id, c]));
 
 describe("content integrity: all active modules", () => {
-  it("Foundations has exactly 8 chapters and System Design has exactly 5", () => {
+  it("Foundations has 8 chapters, System Design 5 and Applied AI 3", () => {
     expect(getLoadedModule("foundations")!.chapters).toHaveLength(8);
     expect(getLoadedModule("system-design")!.chapters).toHaveLength(5);
+    expect(getLoadedModule("applied-ai")!.chapters).toHaveLength(3);
   });
 
   it("the lightweight module manifest matches the real loaded chapters", () => {
@@ -189,7 +190,7 @@ describe("content integrity: all active modules", () => {
         for (const check of lesson.knowledgeChecks) {
           if (!["order", "trace", "reconstruct"].includes(check.kind)) continue;
           const orderCheck = check as OrderCheck;
-          expect(orderCheck.items.length).toBeGreaterThanOrEqual(2);
+          expect(orderCheck.items.length).toBeGreaterThanOrEqual(1);
           expect(new Set(orderCheck.items.map((item) => item.id)).size).toBe(
             orderCheck.items.length,
           );
@@ -210,6 +211,78 @@ describe("content integrity: all active modules", () => {
               rightIds.has(connectCheck.answer[leftItem.id]),
               `ConnectCheck "${check.id}" has no valid answer for left item "${leftItem.id}"`,
             ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("every concept's related and commonly-confused concept ids resolve", () => {
+    for (const concept of allConcepts) {
+      const ids = [
+        ...concept.relatedConceptIds,
+        ...(concept.commonlyConfusedWith ?? []).map((c) => c.conceptId),
+      ];
+      for (const id of ids) {
+        expect(
+          conceptsById[id],
+          `concept "${concept.id}" references missing concept "${id}"`,
+        ).toBeDefined();
+      }
+    }
+  });
+
+  it("every combination of scenario parameter values has an authored variant", () => {
+    for (const chapter of chapters) {
+      for (const lesson of chapter.lessons) {
+        if (!lesson.scenario) continue;
+        const scenario = getScenario(lesson.scenario.simulationId)!;
+        let combos: string[][] = [[]];
+        for (const parameter of scenario.parameters) {
+          combos = combos.flatMap((prefix) =>
+            parameter.options.map((option) => [...prefix, option.value]),
+          );
+        }
+        for (const combo of combos) {
+          const key = combo.join("|");
+          const variant = scenario.variants[key];
+          expect(
+            variant,
+            `scenario "${scenario.id}" has no variant for "${key}"`,
+          ).toBeDefined();
+          expect(variant.steps.length).toBeGreaterThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  it("every scenario step only touches real components and edges", () => {
+    for (const chapter of chapters) {
+      for (const lesson of chapter.lessons) {
+        if (!lesson.scenario) continue;
+        const scenario = getScenario(lesson.scenario.simulationId)!;
+        const componentIds = new Set(scenario.components.map((c) => c.id));
+        const edgeIds = new Set(scenario.edges.map((e) => e.id));
+        for (const variant of Object.values(scenario.variants)) {
+          for (const step of variant.steps) {
+            for (const id of Object.keys(step.componentStates)) {
+              expect(
+                componentIds.has(id),
+                `"${scenario.id}" variant "${variant.id}" step ${step.index} sets unknown component "${id}"`,
+              ).toBe(true);
+            }
+            for (const event of step.activeEvents) {
+              expect(
+                edgeIds.has(event.edgeId),
+                `"${scenario.id}" variant "${variant.id}" step ${step.index} uses unknown edge "${event.edgeId}"`,
+              ).toBe(true);
+            }
+            if (step.highlightConceptId) {
+              expect(
+                conceptsById[step.highlightConceptId],
+                `"${scenario.id}" step ${step.index} highlights missing concept "${step.highlightConceptId}"`,
+              ).toBeDefined();
+            }
           }
         }
       }

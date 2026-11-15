@@ -51,6 +51,15 @@ export const moduleMetas: ModuleMeta[] = [
     dependsOn: ["foundations"],
   },
   {
+    id: "applied-ai",
+    title: "Applied AI",
+    status: "active",
+    tagline:
+      "Build and ship real systems around language models: retrieval over your own documents, agents that call tools, and the evals and guardrails that keep both honest. The same simulation engine, applied to AI systems.",
+    chapterIds: ["ai-chapter-1", "ai-chapter-2", "ai-chapter-3"],
+    dependsOn: ["foundations"],
+  },
+  {
     id: "backend",
     title: "Backend",
     status: "comingLater",
@@ -71,14 +80,6 @@ export const moduleMetas: ModuleMeta[] = [
     title: "Deployment",
     status: "comingLater",
     tagline: "CI/CD, containers, and orchestration.",
-    chapterIds: [],
-    dependsOn: [],
-  },
-  {
-    id: "applied-ai",
-    title: "Applied AI",
-    status: "comingLater",
-    tagline: "Building real systems around AI models.",
     chapterIds: [],
     dependsOn: [],
   },

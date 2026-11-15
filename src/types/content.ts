@@ -22,7 +22,11 @@ export type ComponentKind =
   | "monitoring"
   | "externalProvider"
   | "rateLimiter"
-  | "router";
+  | "router"
+  | "vectorStore"
+  | "llm"
+  | "tool"
+  | "gate";
 
 export type ExplanationLevel = "simple" | "technical";
 
