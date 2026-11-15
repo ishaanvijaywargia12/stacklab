@@ -108,7 +108,10 @@ export function LessonView({
           <p className="px-1 text-sm text-muted">
             {lesson.scenario!.description}
           </p>
-          <div className="h-[560px] overflow-hidden rounded-xl border border-border bg-surface">
+          <div
+            data-testid="scenario-panel"
+            className="overflow-hidden rounded-xl border border-border bg-surface"
+          >
             <ScenarioPlayer
               scenario={scenario}
               onSelectComponent={(conceptId) => {

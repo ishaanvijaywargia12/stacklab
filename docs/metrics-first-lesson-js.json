@@ -1,66 +1,66 @@
 {
   "desktop (1280x800)": {
-    "totalGzipBytes": 224232,
+    "totalGzipBytes": 224241,
     "files": [
       {
         "file": "assets/react-OrosJ8bI.js",
         "gzip": 3111
       },
       {
-        "file": "assets/index-Bim2fALZ.js",
-        "gzip": 66554
+        "file": "assets/index-BDqmomF_.js",
+        "gzip": 66556
       },
       {
-        "file": "assets/foundations-BrmjvDrs.js",
-        "gzip": 57669
+        "file": "assets/foundations-BPafownK.js",
+        "gzip": 57670
       },
       {
-        "file": "assets/useEffectiveReducedMotion-DKNmiiwr.js",
+        "file": "assets/useEffectiveReducedMotion-Djp9C5n_.js",
         "gzip": 13789
       },
       {
-        "file": "assets/LessonView-BtiYFy0_.js",
-        "gzip": 68123
+        "file": "assets/LessonView-Bw9crxJr.js",
+        "gzip": 68130
       },
       {
-        "file": "assets/motionFeatures-D30k9j5X.js",
-        "gzip": 114
+        "file": "assets/motionFeatures-C5nCqWMt.js",
+        "gzip": 113
       },
       {
-        "file": "assets/gestures-DNyX_6rN.js",
+        "file": "assets/gestures-ChSnbztS.js",
         "gzip": 14872
       }
     ]
   },
   "mobile (390x844)": {
-    "totalGzipBytes": 224232,
+    "totalGzipBytes": 224241,
     "files": [
       {
         "file": "assets/react-OrosJ8bI.js",
         "gzip": 3111
       },
       {
-        "file": "assets/index-Bim2fALZ.js",
-        "gzip": 66554
+        "file": "assets/index-BDqmomF_.js",
+        "gzip": 66556
       },
       {
-        "file": "assets/foundations-BrmjvDrs.js",
-        "gzip": 57669
+        "file": "assets/foundations-BPafownK.js",
+        "gzip": 57670
       },
       {
-        "file": "assets/useEffectiveReducedMotion-DKNmiiwr.js",
+        "file": "assets/useEffectiveReducedMotion-Djp9C5n_.js",
         "gzip": 13789
       },
       {
-        "file": "assets/LessonView-BtiYFy0_.js",
-        "gzip": 68123
+        "file": "assets/LessonView-Bw9crxJr.js",
+        "gzip": 68130
       },
       {
-        "file": "assets/motionFeatures-D30k9j5X.js",
-        "gzip": 114
+        "file": "assets/motionFeatures-C5nCqWMt.js",
+        "gzip": 113
       },
       {
-        "file": "assets/gestures-DNyX_6rN.js",
+        "file": "assets/gestures-ChSnbztS.js",
         "gzip": 14872
       }
     ]

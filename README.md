@@ -2,7 +2,28 @@
 
 StackLab is an interactive, visual way to learn software-engineering and system-design concepts by watching systems run, breaking them on purpose, and predicting what happens before you find out — built for people who find long documentation pages and ChatGPT explanations hard to keep reading.
 
-This repository currently implements two modules in full: **Foundations** and **System Design**. Four more modules (Backend, Databases, Deployment, Applied AI, Interview Gym) are visible in the top navigation as "Coming later" — they are placeholders, not shallow stubs, because filling them with thin content just to look complete would work against the whole premise of this project.
+This repository implements three modules in full: **Foundations** (8 chapters), **System Design** (5) and **Applied AI** (3: RAG, agent tool loops, eval gates and guardrails). Four more (Backend, Databases, Deployment, Interview Gym) are visible in the top navigation as "Coming later". They are placeholders, not shallow stubs, because filling them with thin content just to look complete would work against the whole premise of this project.
+
+![A Foundations lesson](docs/screenshots/foundations-lesson.png)
+
+## Measured results at a glance
+
+Every number below was produced by a command in this repo; the full table with file paths is in [RESULTS.md](RESULTS.md). Lighthouse numbers are **local** (built `dist/` on localhost with gzip), not from a deployed URL.
+
+| What                                      | Measured                                                                                        | Command                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Modules / chapters                        | 3 / 16                                                                                          | `node scripts/content-stats.mjs`       |
+| Interactive lessons                       | 16 (15 simulation scenarios + 1 estimation workbench)                                           | same                                   |
+| Concepts / knowledge checks / check kinds | 140 / 69 / 12                                                                                   | same                                   |
+| Vitest tests                              | 151 in 20 files                                                                                 | `npm test`                             |
+| Playwright tests                          | 78 (39 desktop, 39 mobile viewport)                                                             | `npm run e2e`                          |
+| Coverage (v8)                             | lines 94.1%, statements 92.4%, functions 89.7%, branches 84.7%                                  | `npm run test:coverage`                |
+| axe-core violations                       | 0 across 68 scans (all 16 chapters, light and dark, desktop and mobile, plus 3 other views)     | `npm run e2e:axe`                      |
+| Initial JS (gzip)                         | 254,830 B before, 69,667 B after: **-72.7%**                                                    | `npm run build && npm run bundle:size` |
+| JS to a first interactive lesson (gzip)   | 254,830 B before, 224,241 B after: **-12.0%**                                                   | `node scripts/first-load-js.mjs`       |
+| Lighthouse, local, median of 5            | mobile 97 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100 (perf / a11y / best-practices / SEO) | `node scripts/lighthouse-local.mjs 5`  |
+
+The initial-JS number is the entry chunk the browser must download before anything renders. A learner who opens a lesson still downloads that module's content and the lesson/canvas chunk, which is why the first-lesson saving is much smaller. Both are reported on purpose.
 
 ## Product purpose
 
@@ -35,7 +56,23 @@ System Design assumes Foundations' building blocks are already known and teaches
 
 One deliberate architectural exception: **Chapter 1's interactive experience is a live estimation calculator (`EstimationWorkbench.tsx`), not a `SystemCanvas` scenario.** Capacity estimation is fundamentally "change assumptions, watch derived numbers update," not a request traveling through components — forcing it into the request-flow simulation abstraction would have been dishonest to what it actually teaches. The `Lesson` type has one narrow escape hatch for this (`customInteractiveId: "estimation-workbench"`), not a general plugin system, since this is the one concrete case that needs it. Every other System Design lesson uses the same `SystemCanvas`/`ScenarioPlayer`/knowledge-check machinery as Foundations, including two new component kinds added for it (`rateLimiter`, `router`).
 
-### Foundations content audit
+### The Applied AI module
+
+Applied AI reuses the same deterministic engine and the same eight interaction components as the other modules. It adds data only (concepts, scenarios, lessons) plus four icon-only component kinds (`vectorStore`, `llm`, `tool`, `gate`); no new UI components.
+
+1. **RAG: answering from your own documents.** One question through embed, vector search, re-rank, prompt assembly and generation. Parameters: chunk size (small/large), top-k (3/10) and index freshness (fresh/stale), 8 variants. The learner finds that a stale index yields a confidently wrong answer no matter how the retrieval is tuned, that top-k 3 loses a caveat that top-k 10 plus re-ranking recovers, and that large chunks cost about 7 times the prompt tokens.
+2. **Agents: the tool-call loop.** Plan, call, observe, repeat. Parameters: tool health (healthy/flaky/down) and step limit (4/8), 6 variants. A flaky tool costs an extra model turn per retry; a dead tool runs until the step limit, and a higher limit multiplies the cost of every runaway.
+3. **Evals and guardrails.** Prompt change, golden set, judge, release gate, production, monitoring. Parameters: change quality (improves/regresses) and gate (enforced/bypassed), 4 variants. A regression is blocked when the gate is enforced; when bypassed it ships, well-formed answers pass runtime guardrails, and users find it 6 hours later.
+
+![RAG with a stale index](docs/screenshots/applied-ai-rag-stale-index.png)
+![Agent with the tool down](docs/screenshots/applied-ai-agent-tool-down.png)
+![Eval gate bypassed](docs/screenshots/applied-ai-eval-gate-bypassed.png)
+
+All figures shown inside these simulations (88% baseline, 79% regression, 900 tokens per turn, 5 s timeouts, and so on) are **fixed illustrative values authored into the scenarios**, not measurements of any real system.
+
+Applied AI variants are produced by pure functions composing authored narration fragments (`buildSteps` in `src/simulation/scenarios/aiChapter*.ts`) rather than being typed out one by one. They are still fully deterministic: no randomness, no live computation of "quality". `src/content/appliedAi.test.ts` asserts the outcome of each variant.
+
+## Foundations content audit
 
 Before building System Design, the existing Foundations content was checked against what it should cover, beyond the literal original brief. Three real gaps were found and filled with full concept entries (both explanation levels, interview section, resources, and a linked knowledge check) rather than one-line mentions:
 
@@ -55,6 +92,10 @@ src/
                      RequestEvent, Scenario, FailureScenario, Prediction, KnowledgeCheck,
                      ToolExample, ProgressRecord, SessionSummary — see src/types/{content,simulation,progress}.ts
   content/          All educational content, as plain typed data — no UI code
+    moduleMeta.ts   The only module data in the entry bundle: id, title, status, chapter ids, dependencies
+    registry.ts     Lazy per-module loader (dynamic import), sync lookups (getConcept, getScenario,
+                     allActiveChapters) over whatever is loaded, and the useModulesLoaded hook
+    appliedAi/      Applied AI lessons (concepts in concepts/aiChapter*.ts, scenarios in simulation/scenarios/aiChapter*.ts)
     concepts/       One file per Foundations chapter (chapter1..8.ts) plus one per System Design
                      chapter (sdChapter1..5.ts): every taught concept, both explanation levels,
                      interview Qs, resources
@@ -82,6 +123,10 @@ src/
 ```
 
 Educational content, simulation logic, progress logic, and UI are deliberately kept in separate layers: a new chapter is authored primarily as data (a concepts file + a scenario file + a lessons file), not by writing new UI components.
+
+## Code-splitting
+
+`vite build` emits one chunk per module (`foundations`, `systemDesign`, `appliedAi`), loaded on demand by `registry.ts`; `LessonView` (React Flow and the interaction components), `Sheet` (framer-motion, mobile drawers only) and the three cross-module views are `React.lazy`. framer-motion on the canvas is loaded through `LazyMotion`. A module's `dependsOn` list (System Design and Applied AI depend on Foundations, whose concepts their scenarios reuse) is loaded with it. `npm run bundle:check` fails if the gzipped initial JS exceeds `bundle-budget.json`; `npm run analyze` writes a treemap to `docs/bundle-treemap.html`.
 
 ## Simulation model
 
@@ -115,27 +160,21 @@ Open the printed local URL (typically `http://localhost:5173`).
 ## Testing
 
 ```bash
-npm test          # run once (vitest run)
-npm run test:watch
-npm run test:ui   # Vitest's browser UI
-npm run typecheck
-npm run lint
-npm run format:check
-npm run build      # production build (tsc -b && vite build)
+npm test               # vitest run (151 tests, 20 files)
+npm run test:coverage  # v8 coverage with thresholds enforced in vite.config.ts
+npm run e2e            # Playwright: builds, serves dist/, runs desktop + mobile (78 tests)
+npm run e2e:axe        # only the axe-core accessibility scans
+npm run typecheck && npm run lint && npm run format:check
+npm run build && npm run bundle:check
 ```
 
-76 tests currently cover:
+Playwright drives the locally installed Google Chrome (`channel: "chrome"`); in CI (`CI=true`) it uses Playwright's own Chromium, installed by the workflow.
 
-- Simulation engine determinism (`engine.test.ts`) — cumulative state computation, variant-key derivation, boundary clamping
-- Simulation store transitions (`useSimulationStore.test.ts`) — play/pause/resume, step forward/backward, restart, parameter changes, break/fix, reset
-- Progress persistence and confidence leveling (`store.test.ts`) — including that a wrong answer can never leave a concept marked as independently mastered, and that state actually round-trips through `localStorage`
-- Review-queue selection (`reviewQueue.test.ts`) — weak-concept ordering and which lessons get suggested
-- Notion Markdown export (`notionExport.test.ts`) — required sections present, incorrect-prediction list bounded (not a full transcript), review-date logic
-- Content integrity (`contentIntegrity.test.ts`) — every concept/scenario/knowledge-check cross-reference across **both** active modules (13 chapters total) actually resolves to something real; no dangling ids, no duplicate concept/chapter/lesson ids, every lesson has an actual interactive experience, every click-target check's targets exist in its own scenario
-- Reduced-motion behavior (`useEffectiveReducedMotion.test.tsx`) — OS preference and the explicit in-app override each independently force reduced motion
-- Keyboard accessibility (`ChoiceCheck.test.tsx`, `OrderCheck.test.tsx`) — every interactive control is a real, focusable, Enter-activatable `<button>`, not a click-only `<div>`
+Vitest covers: simulation engine determinism and store transitions; progress persistence and confidence levels; the review queue and Notion export; **content integrity across all three modules** (every concept, scenario, edge, highlight and check reference resolves; every combination of parameter values has an authored variant; the module manifest matches the real chapters); the lazy module registry; the outcome of every Applied AI variant; every interaction component (choice, order, connect, click-target, free recall); the inspector, session views, common components, preferences store and autoplay timer; and a full `App` render that loads modules on demand, switches module, opens the cross-module views and the mobile sheet.
 
-**Playwright was intentionally not added.** The task allowed it "only if it can be introduced cleanly," and given the scope already covered here, adding a second, heavier test runner (browser downloads, a separate config, CI implications) for a first pass didn't meet that bar. Vitest + React Testing Library already exercise real DOM interaction (focus, keyboard events, ARIA roles) for every custom control. Playwright is a reasonable next addition once there's a second module to smoke-test end-to-end across.
+Playwright covers one lesson per module (Foundations ch.1, System Design ch.3, Applied AI ch.1) end to end: predict, run the simulation, break a component, answer a knowledge check, mark the lesson complete and confirm it persists across a reload, on a 1280x800 desktop viewport and a Pixel 7 viewport. `@axe-core/playwright` scans every chapter page of every module in light and dark themes on both viewports (WCAG 2 A/AA, 2.1, 2.2 AA and best-practice rules), plus the session-summary, interview-readiness and open-inspector views.
+
+Playwright was added in the upgrade pass; it was previously deferred. Writing the axe suite found real issues that were fixed rather than excluded: duplicate unlabeled landmarks, an `aria-label` that did not contain the visible button text, a skipped heading level, a scrollable region that was not keyboard-focusable, and colour contrast on the amber, blue, green and red state colours used as text.
 
 ## Accessibility
 
@@ -143,24 +182,35 @@ npm run build      # production build (tsc -b && vite build)
 - `prefers-reduced-motion` is respected automatically; there's also an explicit in-app override (`usePreferencesStore`) for a learner who wants reduced motion regardless of their OS setting.
 - Visible focus states are defined globally (`:focus-visible` in `index.css`), not just relying on browser defaults.
 - Color is never the only signal for component state — every state also has a text label and, where relevant, an icon change.
-- Mobile: the roadmap and inspector become bottom sheets (`Sheet.tsx`) instead of being hidden entirely; no interaction in the app is hover-only.
+- Mobile: the roadmap and inspector become bottom sheets (`Sheet.tsx`) instead of being hidden entirely; selecting a concept on mobile opens the inspector sheet; no interaction in the app is hover-only.
+- Automated: 0 axe-core violations across 68 scans (see Testing). Automated checks do not replace a manual screen-reader pass, which has not been done.
 
 ## Known limitations (see the completion report for the full list)
 
 - Foundations Chapters 5–8's simulations are somewhat shorter (3–4 steps per variant) than Chapters 1–3's more detailed sequences, to keep the full 8-chapter module achievable in one pass without thinning out the content itself. System Design's chapters follow the leaner end of that range.
 - The "find the bottleneck" / "break a component" knowledge checks use a self-contained clickable list of the scenario's components rather than requiring a click on the live canvas — this keeps the interaction reliably testable and equally usable on touch devices.
 - A handful of `oxlint` warnings remain by deliberate choice (documented in the completion report) — e.g. using `role="radio"`/`role="dialog"` on custom-styled `<button>`/`<div>` elements rather than native `<input type="radio">`/`<dialog>`, which would be harder to style consistently and animate on exit while keeping the same accessibility guarantees.
-- The production bundle is ~830 KB (258 KB gzipped) before minification warnings kick in, mostly `@xyflow/react` and `framer-motion`. Code-splitting by module (`React.lazy` per `LearningModule`) would address this — now that a second module exists, this is the natural next infrastructure improvement rather than a hypothetical one.
+- Total shipped JS grew with the new module (296,275 B gzip across all chunks versus 254,830 B before), but a learner only downloads the modules they open. See Code-splitting and the measured table above.
+- Lighthouse numbers in this README are from a local run, not a deployed URL.
 - System Design's capstone (Chapter 5) intentionally introduces very few brand-new concepts, since its teaching value is in synthesis and trade-off justification, not new vocabulary — this is a deliberate design choice for a capstone chapter, not an oversight.
 
 ## Adding a future module
 
-1. Add the module to `futureModules` in `src/content/modules.ts`, then move it into `activeModules` (and give it `status: 'active'`) once it's actually ready — don't flip the flag before the content exists.
-2. Write its concepts as `Concept[]` data (see `src/content/concepts/chapter*.ts` and `sdChapter*.ts` for the shape and depth expected — both explanation levels, interview section, at least one resource link).
-3. Write its lessons (`Lesson[]`) referencing those concept ids and a `Scenario` pointing at a new entry in `src/simulation/scenarios/` — or, in the rare case the interactive experience genuinely isn't a request-flow simulation, a new `customInteractiveId` case in `LessonView.tsx` (see the estimation workbench for the precedent).
-4. Author the scenario's components/edges once, then its parameter-keyed variants as fixed step sequences — no new UI components should be necessary; `SystemCanvas`, `ScenarioPlayer`, and all eight interaction components are already generic over any scenario/knowledge-check shape. Add any genuinely new component _kind_ (icon) to `ComponentKind` in `types/content.ts` and `COMPONENT_ICON` in `componentIcons.ts`.
-5. `src/content/contentIntegrity.test.ts` already iterates `allActiveChapters()`, so adding the module to `activeModules` automatically brings its content under the same dangling-reference checks — no test changes needed.
+1. Add or edit the module's entry in `src/content/moduleMeta.ts` (id, title, tagline, ordered `chapterIds`, `dependsOn`). Keep `status: "comingLater"` until the content is complete; flipping it to `"active"` is what puts the module in the navigation.
+2. Write its concepts as `Concept[]` data (see `src/content/concepts/aiChapter*.ts` for the shape and depth expected: both explanation levels, interview section where relevant, at least one resource link).
+3. Write its lessons (`Lesson[]`) referencing those concept ids and a scenario in `src/simulation/scenarios/`, or, in the rare case the interactive experience genuinely isn't a request-flow simulation, a new `customInteractiveId` case in `LessonView.tsx` (see the estimation workbench).
+4. Author the scenario's components and edges once, then its parameter-keyed variants. Every combination of parameter values needs a variant (the integrity test checks). No new UI components should be necessary. Add any genuinely new component _kind_ (icon) to `ComponentKind` in `types/content.ts` and `COMPONENT_ICON` in `componentIcons.ts`.
+5. Create `src/content/<module>/index.ts` exporting a `moduleContent` (the module, its concepts, its scenarios) and register it in the `loaders` map in `src/content/registry.ts`. That dynamic import is what makes it its own chunk.
+6. `contentIntegrity.test.ts` iterates every active module, so the new content is checked for dangling references automatically; add a scenario-outcome test like `appliedAi.test.ts`. Update the e2e and axe module lists in `e2e/helpers.ts`.
 
-## Deployment options
+## Deployment
 
-Not deployed. This is a static, fully client-side Vite build (`npm run build` → `dist/`), so it's deployable to any static host (Cloudflare Pages, Netlify, Vercel, GitHub Pages, or a plain S3/object-storage bucket) with zero backend — but no such deployment, GitHub connection, or hosting account has been set up, per the constraint that this pass stops short of deployment or a GitHub push.
+Not deployed, and the repository has no remote. It is prepared so that deploying is a few commands; the steps (create the GitHub repository, push, import into Vercel) are in [RESULTS.md](RESULTS.md).
+
+- `vercel.json`: Vite framework preset, immutable caching for `/assets/*`, basic security headers.
+- `.github/workflows/ci.yml`: lint, format check, typecheck, tests with coverage thresholds, build, bundle budget, Playwright (smoke and axe), Lighthouse CI against `lighthouserc.json`. The workflow has **not** run on GitHub; its non-browser steps were verified on a fresh `git clone` (`npm ci`, lint, format, typecheck, tests, build, bundle check) and Lighthouse CI's `collect` and `assert` were run locally.
+- `public/404.html` (custom 404) and `public/og.png` (Open Graph card, regenerate with `node scripts/make-og-image.mjs`). `index.html` points `og:image` at `/og.png`; change it to the absolute URL after the first deploy so link previews work.
+
+## Optional learner pilot (not run)
+
+The plan's optional pilot needs real people, so it was not run and nothing in this repo reports learner outcomes. To run it: pick one chapter (for example Applied AI chapter 1), write a 10-question quiz covering that chapter's concepts, have 5 to 10 learners take it before and after completing the chapter, and report n, the before percentage and the after percentage exactly as measured. Do not estimate these.

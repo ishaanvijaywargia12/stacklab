@@ -2,17 +2,18 @@
 > stacklab@0.0.0 bundle:size
 > node scripts/bundle-size.mjs
 
-Initial JS: 69.50 kB gzip (220.61 kB raw) in 2 file(s)
-  [initial] assets/index-CXug_aT8.js  66.39 kB gzip
+Initial JS: 69.67 kB gzip (221.05 kB raw) in 2 file(s)
+  [initial] assets/index-BDqmomF_.js  66.56 kB gzip
   [initial] assets/react-OrosJ8bI.js  3.11 kB gzip
-  [lazy]    assets/InterviewReadinessView-B-kIkLLp.js  0.94 kB gzip
-  [lazy]    assets/LessonView-BapZFDhC.js  67.53 kB gzip
-  [lazy]    assets/ReviewWeakAreasView-Bw3aR0Fg.js  0.81 kB gzip
-  [lazy]    assets/SessionSummaryView-Dn1ls0B5.js  1.78 kB gzip
-  [lazy]    assets/Sheet-dN7OsvWS.js  15.72 kB gzip
-  [lazy]    assets/foundations-B-Wldy3S.js  57.67 kB gzip
-  [lazy]    assets/gestures-DCC1CTBQ.js  14.87 kB gzip
-  [lazy]    assets/motionFeatures-DbkjML-q.js  0.12 kB gzip
-  [lazy]    assets/systemDesign-CbYsGs0X.js  21.26 kB gzip
-  [lazy]    assets/useEffectiveReducedMotion-K8zlt_mu.js  13.79 kB gzip
-All JS (initial + lazy): 263.99 kB gzip
+  [lazy]    assets/InterviewReadinessView-B-Jtjf6e.js  0.94 kB gzip
+  [lazy]    assets/LessonView-Bw9crxJr.js  68.13 kB gzip
+  [lazy]    assets/ReviewWeakAreasView-GXAX_JrN.js  0.81 kB gzip
+  [lazy]    assets/SessionSummaryView-qqfmvmFk.js  1.78 kB gzip
+  [lazy]    assets/Sheet-DK1r_--J.js  15.72 kB gzip
+  [lazy]    assets/appliedAi-Bun9ZMfs.js  31.52 kB gzip
+  [lazy]    assets/foundations-BPafownK.js  57.67 kB gzip
+  [lazy]    assets/gestures-ChSnbztS.js  14.87 kB gzip
+  [lazy]    assets/motionFeatures-C5nCqWMt.js  0.11 kB gzip
+  [lazy]    assets/systemDesign-D3wLE4mZ.js  21.26 kB gzip
+  [lazy]    assets/useEffectiveReducedMotion-Djp9C5n_.js  13.79 kB gzip
+All JS (initial + lazy): 296.27 kB gzip

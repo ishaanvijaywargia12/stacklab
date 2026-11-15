@@ -1,0 +1,39 @@
+{
+  "modulesActive": 3,
+  "modulesComingLater": 4,
+  "chapters": 16,
+  "lessons": 16,
+  "simulationScenarios": 15,
+  "customInteractiveLessons": 1,
+  "interactiveLessons": 16,
+  "concepts": 140,
+  "conceptsWithInterviewSection": 48,
+  "knowledgeChecks": 69,
+  "knowledgeCheckKinds": 12,
+  "perModule": [
+    {
+      "id": "foundations",
+      "chapters": 8,
+      "lessons": 8,
+      "simulationScenarios": 8,
+      "customInteractive": 0,
+      "knowledgeChecks": 35
+    },
+    {
+      "id": "system-design",
+      "chapters": 5,
+      "lessons": 5,
+      "simulationScenarios": 4,
+      "customInteractive": 1,
+      "knowledgeChecks": 19
+    },
+    {
+      "id": "applied-ai",
+      "chapters": 3,
+      "lessons": 3,
+      "simulationScenarios": 3,
+      "customInteractive": 0,
+      "knowledgeChecks": 15
+    }
+  ]
+}

@@ -36,7 +36,7 @@ export function ScenarioPlayer({
 
   if (!store.scenario || store.scenario.id !== scenario.id) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-muted">
+      <div className="flex min-h-[200px] items-center justify-center text-sm text-muted">
         Loading scenario…
       </div>
     );
@@ -65,7 +65,7 @@ export function ScenarioPlayer({
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-3">
         <SimulationControls
           status={store.status}
@@ -132,7 +132,7 @@ export function ScenarioPlayer({
         </div>
       )}
 
-      <div className="min-h-[340px] flex-1">
+      <div className="h-[380px] shrink-0">
         <SystemCanvas
           scenario={store.scenario}
           componentStates={componentStates}
