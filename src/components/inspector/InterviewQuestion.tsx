@@ -33,7 +33,7 @@ export function InterviewQuestion({
       ) : (
         <div className="space-y-2 border-t border-border pt-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-state-warning">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-warning-text">
               A common weak answer
             </p>
             <p className="mt-1 text-sm text-muted">

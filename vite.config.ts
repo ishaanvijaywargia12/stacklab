@@ -29,5 +29,20 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: true,
+    include: ["src/**/*.test.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test/**",
+        "src/main.tsx",
+        "src/types/**",
+        "src/vite-env.d.ts",
+      ],
+      reporter: ["text", "text-summary", "json-summary", "html"],
+      reportsDirectory: "coverage",
+      thresholds: { statements: 90, lines: 90, functions: 85, branches: 80 },
+    },
   },
 });

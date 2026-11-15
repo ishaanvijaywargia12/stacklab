@@ -70,7 +70,7 @@ export function SimulationControls({
         onClick={onStepBackward}
         disabled={!canStepBack}
         icon={<ChevronLeft size={15} aria-hidden="true" />}
-        aria-label="Step backward"
+        aria-label="Back one step"
       >
         Back
       </Button>
@@ -79,7 +79,7 @@ export function SimulationControls({
         onClick={onStepForward}
         disabled={!canStepForward}
         icon={<ChevronRight size={15} aria-hidden="true" />}
-        aria-label="Step forward"
+        aria-label="Forward one step"
       >
         Forward
       </Button>

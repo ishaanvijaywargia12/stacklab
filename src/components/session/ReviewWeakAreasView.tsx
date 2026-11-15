@@ -42,7 +42,7 @@ export function ReviewWeakAreasView({
           return (
             <span
               key={conceptId}
-              className="rounded-full border border-state-warning/40 bg-state-warning/10 px-2.5 py-1 text-xs font-medium text-state-warning"
+              className="rounded-full border border-state-warning/40 bg-state-warning/10 px-2.5 py-1 text-xs font-medium text-warning-text"
             >
               {concept.name}
             </span>

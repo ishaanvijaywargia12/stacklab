@@ -147,7 +147,14 @@ function App() {
         <LessonView
           chapter={activeChapter}
           lesson={activeLesson}
-          onInspectConcept={setInspectedConceptId}
+          onInspectConcept={(conceptId) => {
+            setInspectedConceptId(conceptId);
+            // On mobile the inspector is a sheet; opening a concept should show it.
+            if (isMobile) {
+              setSheetsEverOpened(true);
+              setInspectorOpen(true);
+            }
+          }}
         />
       </Suspense>
     );
@@ -202,7 +209,13 @@ function App() {
 
       {isMobile ? (
         <>
-          <main className="flex-1 overflow-y-auto">{mainContent}</main>
+          <main
+            className="flex-1 overflow-y-auto"
+            tabIndex={0}
+            aria-label="Lesson content"
+          >
+            {mainContent}
+          </main>
           {sheetsEverOpened && (
             <Suspense fallback={null}>
               <Sheet
@@ -224,11 +237,23 @@ function App() {
         </>
       ) : (
         <div className="grid flex-1 grid-cols-[240px_1fr_340px] overflow-hidden">
-          <aside className="overflow-y-auto border-r border-border bg-surface">
+          <aside
+            aria-label="Roadmap"
+            className="overflow-y-auto border-r border-border bg-surface"
+          >
             {roadmapPanel}
           </aside>
-          <main className="overflow-y-auto">{mainContent}</main>
-          <aside className="overflow-y-auto border-l border-border bg-surface">
+          <main
+            className="overflow-y-auto"
+            tabIndex={0}
+            aria-label="Lesson content"
+          >
+            {mainContent}
+          </main>
+          <aside
+            aria-label="Inspector"
+            className="overflow-y-auto border-l border-border bg-surface"
+          >
             {inspectorPanel}
           </aside>
         </div>

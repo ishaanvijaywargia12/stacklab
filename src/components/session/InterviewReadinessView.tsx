@@ -8,7 +8,7 @@ type ReadinessCategory =
 
 const CATEGORY_STYLE: Record<ReadinessCategory, string> = {
   "Not started": "border-border text-muted",
-  Seen: "border-state-waiting text-state-waiting",
+  Seen: "border-state-waiting text-warning-text",
   Understood: "border-state-active text-state-active",
   Applied: "border-state-success text-state-success",
   "Needs review": "border-state-failed text-state-failed",

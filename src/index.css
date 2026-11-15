@@ -13,12 +13,14 @@
   /* Component-state colors: used consistently everywhere a component's simulation state is shown. */
   --color-state-idle: #9a9da3;
   --color-state-waiting: #c98a2e;
-  --color-state-active: #2f6fed;
-  --color-state-success: #1f8a56;
+  --color-state-active: #2563d6;
+  --color-state-success: #177a4a;
   --color-state-warning: #c98a2e;
-  --color-state-failed: #d1453d;
+  --color-state-failed: #c13b34;
   --color-state-bypassed: #9a9da3;
   --color-state-recovering: #7b5fd9;
+  /* Darker amber for text on light surfaces (state-warning fails 4.5:1 as text). */
+  --color-warning-text: #8a5a0b;
 }
 
 [data-theme="dark"] {
@@ -37,6 +39,7 @@
   --color-state-failed: #ef5b52;
   --color-state-bypassed: #6b7078;
   --color-state-recovering: #9c85ea;
+  --color-warning-text: #e0a541;
 }
 
 @theme inline {
@@ -55,6 +58,7 @@
   --color-state-failed: var(--color-state-failed);
   --color-state-bypassed: var(--color-state-bypassed);
   --color-state-recovering: var(--color-state-recovering);
+  --color-warning-text: var(--color-warning-text);
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;

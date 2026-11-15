@@ -8,7 +8,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 const port = 4199;
-const server = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { stdio: "ignore" });
+const server = spawn(
+  "npx",
+  ["vite", "preview", "--port", String(port), "--strictPort"],
+  { stdio: "ignore" },
+);
 await new Promise((r) => setTimeout(r, 2500));
 
 const scenarios = [
@@ -32,13 +36,22 @@ try {
     await page.waitForLoadState("networkidle");
     const gz = (f) => gzipSync(readFileSync(`dist/${f}`), { level: 9 }).length;
     const list = [...files].map((f) => ({ file: f, gzip: gz(f) }));
-    out[sc.name] = { totalGzipBytes: list.reduce((a, x) => a + x.gzip, 0), files: list };
-    console.log(`${sc.name}: ${(out[sc.name].totalGzipBytes / 1000).toFixed(2)} kB gzip JS to first interactive lesson`);
-    for (const f of list) console.log(`   ${f.file} ${(f.gzip / 1000).toFixed(2)} kB`);
+    out[sc.name] = {
+      totalGzipBytes: list.reduce((a, x) => a + x.gzip, 0),
+      files: list,
+    };
+    console.log(
+      `${sc.name}: ${(out[sc.name].totalGzipBytes / 1000).toFixed(2)} kB gzip JS to first interactive lesson`,
+    );
+    for (const f of list)
+      console.log(`   ${f.file} ${(f.gzip / 1000).toFixed(2)} kB`);
     await ctx.close();
   }
   await browser.close();
 } finally {
   server.kill();
 }
-writeFileSync("docs/metrics-first-lesson-js.json", JSON.stringify(out, null, 2) + "\n");
+writeFileSync(
+  "docs/metrics-first-lesson-js.json",
+  JSON.stringify(out, null, 2) + "\n",
+);
