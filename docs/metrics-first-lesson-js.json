@@ -1,0 +1,68 @@
+{
+  "desktop (1280x800)": {
+    "totalGzipBytes": 223475,
+    "files": [
+      {
+        "file": "assets/index-CXug_aT8.js",
+        "gzip": 66391
+      },
+      {
+        "file": "assets/react-OrosJ8bI.js",
+        "gzip": 3111
+      },
+      {
+        "file": "assets/foundations-B-Wldy3S.js",
+        "gzip": 57670
+      },
+      {
+        "file": "assets/LessonView-BapZFDhC.js",
+        "gzip": 67526
+      },
+      {
+        "file": "assets/useEffectiveReducedMotion-K8zlt_mu.js",
+        "gzip": 13790
+      },
+      {
+        "file": "assets/motionFeatures-DbkjML-q.js",
+        "gzip": 115
+      },
+      {
+        "file": "assets/gestures-DCC1CTBQ.js",
+        "gzip": 14872
+      }
+    ]
+  },
+  "mobile (390x844)": {
+    "totalGzipBytes": 223475,
+    "files": [
+      {
+        "file": "assets/react-OrosJ8bI.js",
+        "gzip": 3111
+      },
+      {
+        "file": "assets/index-CXug_aT8.js",
+        "gzip": 66391
+      },
+      {
+        "file": "assets/foundations-B-Wldy3S.js",
+        "gzip": 57670
+      },
+      {
+        "file": "assets/useEffectiveReducedMotion-K8zlt_mu.js",
+        "gzip": 13790
+      },
+      {
+        "file": "assets/LessonView-BapZFDhC.js",
+        "gzip": 67526
+      },
+      {
+        "file": "assets/motionFeatures-DbkjML-q.js",
+        "gzip": 115
+      },
+      {
+        "file": "assets/gestures-DCC1CTBQ.js",
+        "gzip": 14872
+      }
+    ]
+  }
+}

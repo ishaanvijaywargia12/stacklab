@@ -72,14 +72,18 @@ function App() {
   );
   // Empty = "first lesson of the active chapter"; resolved once content has loaded.
   const [activeLessonId, setActiveLessonId] = useState("");
+  const [mainView, setMainView] = useState<MainView>("lesson");
   const moduleReady = useModulesLoaded([activeModuleId]);
-  const allReady = useModulesLoaded(activeModuleIds());
+  // Cross-module views (summary, review, interview readiness) need every module;
+  // the lesson view only needs the one being studied.
+  const allReady = useModulesLoaded(
+    mainView === "lesson" ? [] : activeModuleIds(),
+  );
   const activeModule = getLoadedModule(activeModuleId);
   const [sheetsEverOpened, setSheetsEverOpened] = useState(false);
   const [inspectedConceptId, setInspectedConceptId] = useState<string | null>(
     null,
   );
-  const [mainView, setMainView] = useState<MainView>("lesson");
   const [roadmapOpen, setRoadmapOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
 
