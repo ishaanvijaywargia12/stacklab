@@ -1,9 +1,8 @@
 import { Button } from "@/components/common/Button";
 import { KnowledgeCheckRenderer } from "@/components/interactions/KnowledgeCheckRenderer";
 import { PredictionPrompt } from "@/components/interactions/ChoiceCheck";
-import { getConcept } from "@/content/concepts";
+import { getConcept, getScenario } from "@/content/registry";
 import { useProgressStore } from "@/progress/store";
-import { getScenario } from "@/simulation/scenarios";
 import type { Chapter, Lesson } from "@/types/content";
 
 import { EstimationWorkbench } from "./EstimationWorkbench";

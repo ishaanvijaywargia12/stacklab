@@ -1,4 +1,4 @@
-import { allConcepts } from "@/content/concepts";
+import { allConcepts } from "@/content/registry";
 import { cn } from "@/lib/cn";
 import { useProgressStore } from "@/progress/store";
 import type { ConfidenceLevel } from "@/types/progress";
@@ -38,7 +38,9 @@ export function InterviewReadinessView() {
     (state) => state.reviewQueueConceptIds,
   );
 
-  const interviewConcepts = allConcepts.filter((concept) => concept.interview);
+  const interviewConcepts = allConcepts().filter(
+    (concept) => concept.interview,
+  );
   const rows = interviewConcepts.map((concept) => ({
     concept,
     category: categoryFor(

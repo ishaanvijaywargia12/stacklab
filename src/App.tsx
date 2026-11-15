@@ -1,25 +1,59 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
-import { Sheet } from "@/components/common/Sheet";
 import { ComponentInspector } from "@/components/inspector/ComponentInspector";
-import { LessonView } from "@/components/lessons/LessonView";
 import { RoadmapSidebar } from "@/components/layout/RoadmapSidebar";
 import { TopNav } from "@/components/layout/TopNav";
-import { InterviewReadinessView } from "@/components/session/InterviewReadinessView";
-import { ReviewWeakAreasView } from "@/components/session/ReviewWeakAreasView";
-import { SessionSummaryView } from "@/components/session/SessionSummaryView";
+import { moduleMetaById, moduleMetas } from "@/content/moduleMeta";
 import {
-  allModules,
-  foundationsModule,
-  getModuleById,
+  activeModuleIds,
+  getConcept,
+  getLoadedModule,
   moduleIdForChapter,
-} from "@/content/modules";
-import { getConcept } from "@/content/concepts";
+  useModulesLoaded,
+} from "@/content/registry";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { usePreferencesStore } from "@/hooks/usePreferencesStore";
 import { isReviewQueueEmpty } from "@/progress/reviewQueue";
 import { useProgressStore } from "@/progress/store";
 import type { Chapter, Lesson } from "@/types/content";
+
+// Heavy, below-the-first-paint pieces are split into their own chunks. The
+// lesson view carries React Flow and the interaction components; the sheet
+// carries framer-motion and only matters on mobile once a drawer is opened.
+const LessonView = lazy(() =>
+  import("@/components/lessons/LessonView").then((m) => ({
+    default: m.LessonView,
+  })),
+);
+const Sheet = lazy(() =>
+  import("@/components/common/Sheet").then((m) => ({ default: m.Sheet })),
+);
+const SessionSummaryView = lazy(() =>
+  import("@/components/session/SessionSummaryView").then((m) => ({
+    default: m.SessionSummaryView,
+  })),
+);
+const InterviewReadinessView = lazy(() =>
+  import("@/components/session/InterviewReadinessView").then((m) => ({
+    default: m.InterviewReadinessView,
+  })),
+);
+const ReviewWeakAreasView = lazy(() =>
+  import("@/components/session/ReviewWeakAreasView").then((m) => ({
+    default: m.ReviewWeakAreasView,
+  })),
+);
+
+function LoadingPanel({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      className="flex h-full min-h-48 items-center justify-center text-sm text-muted"
+    >
+      {label}
+    </div>
+  );
+}
 
 type MainView = "lesson" | "summary" | "interview" | "review";
 
@@ -30,21 +64,18 @@ function App() {
   const progress = useProgressStore();
   const [activeModuleId, setActiveModuleId] = useState(() =>
     moduleIdForChapter(
-      progress.currentChapterId || foundationsModule.chapters[0].id,
+      progress.currentChapterId || moduleMetaById.foundations.chapterIds[0],
     ),
   );
-  const activeModule = useMemo(
-    () => getModuleById(activeModuleId) ?? foundationsModule,
-    [activeModuleId],
-  );
   const [activeChapterId, setActiveChapterId] = useState(
-    () => progress.currentChapterId || foundationsModule.chapters[0].id,
+    () => progress.currentChapterId || moduleMetaById.foundations.chapterIds[0],
   );
-  const [activeLessonId, setActiveLessonId] = useState(
-    () =>
-      foundationsModule.chapters.find((c) => c.id === activeChapterId)
-        ?.lessons[0]?.id ?? foundationsModule.chapters[0].lessons[0].id,
-  );
+  // Empty = "first lesson of the active chapter"; resolved once content has loaded.
+  const [activeLessonId, setActiveLessonId] = useState("");
+  const moduleReady = useModulesLoaded([activeModuleId]);
+  const allReady = useModulesLoaded(activeModuleIds());
+  const activeModule = getLoadedModule(activeModuleId);
+  const [sheetsEverOpened, setSheetsEverOpened] = useState(false);
   const [inspectedConceptId, setInspectedConceptId] = useState<string | null>(
     null,
   );
@@ -56,16 +87,17 @@ function App() {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  const activeChapter = useMemo<Chapter>(
+  const activeChapter = useMemo<Chapter | undefined>(
     () =>
-      activeModule.chapters.find((chapter) => chapter.id === activeChapterId) ??
-      activeModule.chapters[0],
+      activeModule?.chapters.find(
+        (chapter) => chapter.id === activeChapterId,
+      ) ?? activeModule?.chapters[0],
     [activeModule, activeChapterId],
   );
-  const activeLesson = useMemo<Lesson>(
+  const activeLesson = useMemo<Lesson | undefined>(
     () =>
-      activeChapter.lessons.find((lesson) => lesson.id === activeLessonId) ??
-      activeChapter.lessons[0],
+      activeChapter?.lessons.find((lesson) => lesson.id === activeLessonId) ??
+      activeChapter?.lessons[0],
     [activeChapter, activeLessonId],
   );
 
@@ -79,7 +111,7 @@ function App() {
   }
 
   function handleSelectChapter(chapterId: string) {
-    const chapter = activeModule.chapters.find(
+    const chapter = activeModule?.chapters.find(
       (candidate) => candidate.id === chapterId,
     );
     if (!chapter) return;
@@ -91,22 +123,30 @@ function App() {
     : null;
 
   const mainContent = (() => {
-    switch (mainView) {
-      case "summary":
-        return <SessionSummaryView />;
-      case "interview":
-        return <InterviewReadinessView />;
-      case "review":
-        return <ReviewWeakAreasView onOpenLesson={openLesson} />;
-      default:
-        return (
-          <LessonView
-            chapter={activeChapter}
-            lesson={activeLesson}
-            onInspectConcept={setInspectedConceptId}
-          />
-        );
+    if (mainView !== "lesson") {
+      if (!allReady) return <LoadingPanel label="Loading content…" />;
+      return (
+        <Suspense fallback={<LoadingPanel label="Loading…" />}>
+          {mainView === "summary" && <SessionSummaryView />}
+          {mainView === "interview" && <InterviewReadinessView />}
+          {mainView === "review" && (
+            <ReviewWeakAreasView onOpenLesson={openLesson} />
+          )}
+        </Suspense>
+      );
     }
+    if (!moduleReady || !activeChapter || !activeLesson) {
+      return <LoadingPanel label="Loading module…" />;
+    }
+    return (
+      <Suspense fallback={<LoadingPanel label="Loading lesson…" />}>
+        <LessonView
+          chapter={activeChapter}
+          lesson={activeLesson}
+          onInspectConcept={setInspectedConceptId}
+        />
+      </Suspense>
+    );
   })();
 
   const inspectorPanel = (
@@ -117,8 +157,8 @@ function App() {
   );
   const roadmapPanel = (
     <RoadmapSidebar
-      chapters={activeModule.chapters}
-      moduleTitle={activeModule.title}
+      chapters={activeModule?.chapters ?? []}
+      moduleTitle={moduleMetaById[activeModuleId]?.title ?? ""}
       activeChapterId={activeChapterId}
       onSelectChapter={handleSelectChapter}
       onReviewWeakAreas={() => {
@@ -132,19 +172,25 @@ function App() {
   return (
     <div className="flex h-svh flex-col bg-canvas text-ink">
       <TopNav
-        modules={allModules}
+        modules={moduleMetas}
         activeModuleId={activeModuleId}
         onSelectModule={(moduleId) => {
-          const module = getModuleById(moduleId);
-          if (module?.status === "active") {
+          const meta = moduleMetaById[moduleId];
+          if (meta?.status === "active") {
             setActiveModuleId(moduleId);
-            setActiveChapterId(module.chapters[0].id);
-            setActiveLessonId(module.chapters[0].lessons[0].id);
+            setActiveChapterId(meta.chapterIds[0]);
+            setActiveLessonId("");
             setMainView("lesson");
           }
         }}
-        onOpenRoadmap={() => setRoadmapOpen(true)}
-        onOpenInspector={() => setInspectorOpen(true)}
+        onOpenRoadmap={() => {
+          setSheetsEverOpened(true);
+          setRoadmapOpen(true);
+        }}
+        onOpenInspector={() => {
+          setSheetsEverOpened(true);
+          setInspectorOpen(true);
+        }}
         onOpenSummary={() => setMainView("summary")}
         onOpenInterviewReadiness={() => setMainView("interview")}
         isMobile={isMobile}
@@ -153,20 +199,24 @@ function App() {
       {isMobile ? (
         <>
           <main className="flex-1 overflow-y-auto">{mainContent}</main>
-          <Sheet
-            open={roadmapOpen}
-            onClose={() => setRoadmapOpen(false)}
-            title="Roadmap"
-          >
-            {roadmapPanel}
-          </Sheet>
-          <Sheet
-            open={inspectorOpen}
-            onClose={() => setInspectorOpen(false)}
-            title="Inspector"
-          >
-            {inspectorPanel}
-          </Sheet>
+          {sheetsEverOpened && (
+            <Suspense fallback={null}>
+              <Sheet
+                open={roadmapOpen}
+                onClose={() => setRoadmapOpen(false)}
+                title="Roadmap"
+              >
+                {roadmapPanel}
+              </Sheet>
+              <Sheet
+                open={inspectorOpen}
+                onClose={() => setInspectorOpen(false)}
+                title="Inspector"
+              >
+                {inspectorPanel}
+              </Sheet>
+            </Suspense>
+          )}
         </>
       ) : (
         <div className="grid flex-1 grid-cols-[240px_1fr_340px] overflow-hidden">

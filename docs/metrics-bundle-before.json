@@ -1,0 +1,13 @@
+{
+  "initialGzipBytes": 254830,
+  "initialRawBytes": 830277,
+  "totalGzipBytes": 254830,
+  "initialFiles": [
+    {
+      "file": "assets/index-BNh3PwVz.js",
+      "gzip": 254830,
+      "raw": 830277
+    }
+  ],
+  "lazyFiles": []
+}

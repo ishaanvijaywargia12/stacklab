@@ -9,7 +9,7 @@ import {
   type Node,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { motion } from "framer-motion";
+import { LazyMotion, m } from "framer-motion";
 import { useMemo } from "react";
 
 import { useEffectiveReducedMotion } from "@/hooks/useEffectiveReducedMotion";
@@ -71,7 +71,7 @@ function EventEdge({
       />
       {event && (
         <EdgeLabelRenderer>
-          <motion.div
+          <m.div
             initial={reducedMotion ? false : { opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: reducedMotion ? 0 : 0.18 }}
@@ -83,7 +83,7 @@ function EventEdge({
             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold shadow ${EVENT_COLOR[event.kind]}`}
           >
             {event.label}
-          </motion.div>
+          </m.div>
         </EdgeLabelRenderer>
       )}
     </>
@@ -91,6 +91,9 @@ function EventEdge({
 }
 
 const edgeTypes = { event: EventEdge };
+
+const loadMotionFeatures = () =>
+  import("./motionFeatures").then((module) => module.default);
 
 export function SystemCanvas({
   scenario,
@@ -145,27 +148,29 @@ export function SystemCanvas({
       <style>
         {"@keyframes stacklab-dash { to { stroke-dashoffset: -20; } }"}
       </style>
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodeClick={(_event, node) => onSelectComponent(node.id)}
-        fitView
-        fitViewOptions={{ padding: 0.3 }}
-        proOptions={{ hideAttribution: true }}
-        nodesDraggable={false}
-        nodesConnectable={false}
-        panOnScroll
-        zoomOnScroll={false}
-      >
-        <Background
-          variant={BackgroundVariant.Dots}
-          gap={20}
-          size={1}
-          className="opacity-40"
-        />
-      </ReactFlow>
+      <LazyMotion features={loadMotionFeatures}>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onNodeClick={(_event, node) => onSelectComponent(node.id)}
+          fitView
+          fitViewOptions={{ padding: 0.3 }}
+          proOptions={{ hideAttribution: true }}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          panOnScroll
+          zoomOnScroll={false}
+        >
+          <Background
+            variant={BackgroundVariant.Dots}
+            gap={20}
+            size={1}
+            className="opacity-40"
+          />
+        </ReactFlow>
+      </LazyMotion>
     </div>
   );
 }

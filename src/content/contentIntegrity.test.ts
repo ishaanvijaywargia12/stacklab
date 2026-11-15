@@ -1,24 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { allConcepts, conceptsById } from "@/content/concepts";
+import { moduleMetas } from "@/content/moduleMeta";
 import {
+  activeModuleIds,
   allActiveChapters,
-  foundationsModule,
-  systemDesignModule,
-} from "@/content/modules";
-import { getScenario } from "@/simulation/scenarios";
+  allConcepts as loadedConcepts,
+  getLoadedModule,
+  getScenario,
+  loadAllActiveModules,
+} from "@/content/registry";
 import type {
   ClickTargetCheck,
   ConnectCheck,
   OrderCheck,
 } from "@/types/content";
 
+// Modules are code-split in the app; the integrity suite loads every active one.
+await loadAllActiveModules();
 const chapters = allActiveChapters();
+const allConcepts = loadedConcepts();
+const conceptsById = Object.fromEntries(allConcepts.map((c) => [c.id, c]));
 
 describe("content integrity: all active modules", () => {
   it("Foundations has exactly 8 chapters and System Design has exactly 5", () => {
-    expect(foundationsModule.chapters).toHaveLength(8);
-    expect(systemDesignModule.chapters).toHaveLength(5);
+    expect(getLoadedModule("foundations")!.chapters).toHaveLength(8);
+    expect(getLoadedModule("system-design")!.chapters).toHaveLength(5);
+  });
+
+  it("the lightweight module manifest matches the real loaded chapters", () => {
+    for (const id of activeModuleIds()) {
+      const meta = moduleMetas.find((m) => m.id === id)!;
+      const module = getLoadedModule(id)!;
+      expect(module.chapters.map((c) => c.id)).toEqual(meta.chapterIds);
+      expect(module.title).toBe(meta.title);
+    }
   });
 
   it("every chapter has at least one lesson", () => {

@@ -2,8 +2,7 @@ import { Check, Copy, Download } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/common/Button";
-import { allConcepts } from "@/content/concepts";
-import { allActiveChapters } from "@/content/modules";
+import { allActiveChapters, allConcepts } from "@/content/registry";
 import { buildSessionSummary, toMarkdown } from "@/progress/notionExport";
 import { useProgressStore } from "@/progress/store";
 
@@ -12,7 +11,7 @@ export function SessionSummaryView() {
   const [copied, setCopied] = useState(false);
 
   const summary = useMemo(
-    () => buildSessionSummary(allActiveChapters(), allConcepts, progress),
+    () => buildSessionSummary(allActiveChapters(), allConcepts(), progress),
     [progress],
   );
   const markdown = useMemo(() => toMarkdown(summary), [summary]);

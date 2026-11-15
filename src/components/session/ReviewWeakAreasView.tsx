@@ -1,6 +1,5 @@
 import { Button } from "@/components/common/Button";
-import { getConcept } from "@/content/concepts";
-import { allActiveChapters } from "@/content/modules";
+import { allActiveChapters, getConcept } from "@/content/registry";
 import { getWeakConceptIds, selectReviewLessons } from "@/progress/reviewQueue";
 import { useProgressStore } from "@/progress/store";
 import type { Chapter, Lesson } from "@/types/content";

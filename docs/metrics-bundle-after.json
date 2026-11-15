@@ -1,0 +1,69 @@
+{
+  "initialGzipBytes": 69500,
+  "initialRawBytes": 220592,
+  "totalGzipBytes": 263966,
+  "initialFiles": [
+    {
+      "file": "assets/index-Cijo0oDo.js",
+      "gzip": 66389,
+      "raw": 212534
+    },
+    {
+      "file": "assets/react-OrosJ8bI.js",
+      "gzip": 3111,
+      "raw": 8058
+    }
+  ],
+  "lazyFiles": [
+    {
+      "file": "assets/InterviewReadinessView-CKSQPi1x.js",
+      "gzip": 934,
+      "raw": 2033
+    },
+    {
+      "file": "assets/LessonView-Biro-WRy.js",
+      "gzip": 67523,
+      "raw": 213762
+    },
+    {
+      "file": "assets/ReviewWeakAreasView-CLCfnZ_t.js",
+      "gzip": 810,
+      "raw": 1834
+    },
+    {
+      "file": "assets/SessionSummaryView-DWRoUShn.js",
+      "gzip": 1777,
+      "raw": 4065
+    },
+    {
+      "file": "assets/Sheet-oNIxbC8V.js",
+      "gzip": 15719,
+      "raw": 51173
+    },
+    {
+      "file": "assets/foundations-CQjV-54q.js",
+      "gzip": 57668,
+      "raw": 197839
+    },
+    {
+      "file": "assets/gestures-CtGJNl1b.js",
+      "gzip": 14871,
+      "raw": 39497
+    },
+    {
+      "file": "assets/motionFeatures-Dp9hEDr_.js",
+      "gzip": 115,
+      "raw": 107
+    },
+    {
+      "file": "assets/systemDesign-B9nXp6hm.js",
+      "gzip": 21261,
+      "raw": 68856
+    },
+    {
+      "file": "assets/useEffectiveReducedMotion-1HnYKroy.js",
+      "gzip": 13788,
+      "raw": 38570
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { Award, FileDown, Map, Moon, PanelRight, Sun } from "lucide-react";
 
 import { usePreferencesStore } from "@/hooks/usePreferencesStore";
 import { cn } from "@/lib/cn";
-import type { LearningModule } from "@/types/content";
+import type { ModuleMeta } from "@/content/moduleMeta";
 
 export function TopNav({
   modules,
@@ -14,7 +14,7 @@ export function TopNav({
   onOpenInterviewReadiness,
   isMobile,
 }: {
-  modules: LearningModule[];
+  modules: ModuleMeta[];
   activeModuleId: string;
   onSelectModule: (moduleId: string) => void;
   onOpenRoadmap: () => void;
