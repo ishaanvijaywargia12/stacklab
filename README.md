@@ -4,6 +4,7 @@ An interactive app for learning software engineering and system design. You watc
 what will happen, break a component on purpose and see the result, all driven by a deterministic
 simulation engine instead of long documentation pages.
 
+[![CI](https://github.com/ishaanvijaywargia12/stacklab/actions/workflows/ci.yml/badge.svg)](https://github.com/ishaanvijaywargia12/stacklab/actions/workflows/ci.yml)
 ![React 19](https://img.shields.io/badge/React-19-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-blue)
 ![Tests](<https://img.shields.io/badge/tests-151%20Vitest%20%2B%2078%20Playwright%20(local)-informational>)
@@ -148,8 +149,8 @@ Playwright runs one lesson per module end to end (predict, run, break, answer a 
 
 ## Limitations
 
-- **Not deployed and not on GitHub yet.** There is no live URL.
-- **CI has never run.** [.github/workflows/ci.yml](.github/workflows/ci.yml) covers lint, format, typecheck, coverage, build, bundle budget, Playwright and Lighthouse CI. Its non-browser steps were run on a fresh clone and Lighthouse CI ran locally, but the workflow itself has not executed on GitHub.
+- **Not deployed.** There is no live URL.
+- **CI passes, but the reported numbers are local.** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs lint, format, typecheck, coverage, build, bundle budget, Playwright with axe, and Lighthouse CI budgets, and all of them pass on GitHub Actions. The Lighthouse scores and test counts above were measured locally.
 - **The AI numbers are illustrative.** Figures inside the Applied AI simulations (accuracy percentages, token counts, timeouts) are fixed values written into the content, not measurements of a real RAG, agent or eval system.
 - **The accessibility checks are automated only.** No manual screen-reader audit has been done. Playwright ran only in Chrome, not Firefox or WebKit.
 - **Branch coverage is 84.7%,** lower than line coverage.
