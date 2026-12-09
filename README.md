@@ -6,7 +6,7 @@ simulation engine instead of long documentation pages.
 
 ![React 19](https://img.shields.io/badge/React-19-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-blue)
-![Tests](https://img.shields.io/badge/tests-151%20Vitest%20%2B%2078%20Playwright%20(local)-informational)
+![Tests](<https://img.shields.io/badge/tests-151%20Vitest%20%2B%2078%20Playwright%20(local)-informational>)
 
 ![A Foundations lesson](docs/screenshots/foundations-lesson.png)
 
@@ -31,11 +31,11 @@ Every concept has a **Simple** and a **Technical** explanation, and many also ca
 
 **Modules**
 
-| Module | Chapters | Covers |
-|---|---|---|
-| Foundations | 8 | Request flow end to end, from URL and DNS to caching, scaling, queues, CDN and observability |
-| System Design | 5 | Requirements and estimation, API design and rate limiting, consistency and CAP, sharding, a URL-shortener capstone |
-| Applied AI | 3 | RAG (chunk size, top-k, stale index), agent tool loop (flaky or dead tool, step limit), evals and release gates |
+| Module        | Chapters | Covers                                                                                                             |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| Foundations   | 8        | Request flow end to end, from URL and DNS to caching, scaling, queues, CDN and observability                       |
+| System Design | 5        | Requirements and estimation, API design and rate limiting, consistency and CAP, sharding, a URL-shortener capstone |
+| Applied AI    | 3        | RAG (chunk size, top-k, stale index), agent tool loop (flaky or dead tool, step limit), evals and release gates    |
 
 Four more modules (Backend, Databases, Deployment, Interview Gym) are shown as "Coming later". They have no content yet, on purpose.
 
@@ -86,16 +86,16 @@ Key design decisions:
 
 All measured locally on 2026-11-15 (macOS, Node 24, Google Chrome). Raw outputs are committed under `docs/`.
 
-| Metric | Value | How it was measured | Evidence |
-|---|---|---|---|
-| Content | 3 modules, 16 chapters, 16 interactive lessons (15 scenarios + 1 workbench), 140 concepts, 69 knowledge checks, 12 kinds | `node scripts/content-stats.mjs` loads the real content registry and counts | [docs/metrics-content.json](docs/metrics-content.json) |
-| Vitest | 151 tests in 20 files, all passing | `npm test` | [RESULTS.md](RESULTS.md) |
-| Playwright | 78 tests (10 lesson flows + 68 axe scans), 0 failed, 0 flaky | `npx playwright test`, desktop 1280x800 and Pixel 7 viewports, Chrome only | [docs/metrics-playwright.json](docs/metrics-playwright.json) |
-| Coverage (v8, Vitest only) | lines 94.1%, statements 92.4%, functions 89.7%, branches 84.7% | `npm run test:coverage` | [docs/metrics-coverage-summary.json](docs/metrics-coverage-summary.json) |
-| Accessibility | 0 axe-core violations in 68 scans: 16 chapters × light/dark × desktop/mobile, plus 4 other views. WCAG 2.0/2.1/2.2 A and AA rules plus best practices | `npm run e2e:axe` | [e2e/axe.spec.ts](e2e/axe.spec.ts) |
-| Initial JS (entry chunk, gzip) | 254,830 B → 69,667 B, **−72.7%** | `npm run build && npm run bundle:size`, before at commit `ef0a2b0` | [before](docs/metrics-bundle-before.json), [after](docs/metrics-bundle-after.json) |
-| JS until a first lesson is interactive (gzip) | 254,830 B → 224,241 B, **−12.0%** | `node scripts/first-load-js.mjs` in real Chrome | [docs/metrics-first-lesson-js.json](docs/metrics-first-lesson-js.json) |
-| Lighthouse, median of 5 | mobile 97 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100 (performance / accessibility / best practices / SEO) | `node scripts/lighthouse-local.mjs 5` on the built `dist/` served locally with gzip | [docs/metrics-lighthouse-local.json](docs/metrics-lighthouse-local.json) |
+| Metric                                        | Value                                                                                                                                                 | How it was measured                                                                 | Evidence                                                                           |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Content                                       | 3 modules, 16 chapters, 16 interactive lessons (15 scenarios + 1 workbench), 140 concepts, 69 knowledge checks, 12 kinds                              | `node scripts/content-stats.mjs` loads the real content registry and counts         | [docs/metrics-content.json](docs/metrics-content.json)                             |
+| Vitest                                        | 151 tests in 20 files, all passing                                                                                                                    | `npm test`                                                                          | [RESULTS.md](RESULTS.md)                                                           |
+| Playwright                                    | 78 tests (10 lesson flows + 68 axe scans), 0 failed, 0 flaky                                                                                          | `npx playwright test`, desktop 1280x800 and Pixel 7 viewports, Chrome only          | [docs/metrics-playwright.json](docs/metrics-playwright.json)                       |
+| Coverage (v8, Vitest only)                    | lines 94.1%, statements 92.4%, functions 89.7%, branches 84.7%                                                                                        | `npm run test:coverage`                                                             | [docs/metrics-coverage-summary.json](docs/metrics-coverage-summary.json)           |
+| Accessibility                                 | 0 axe-core violations in 68 scans: 16 chapters × light/dark × desktop/mobile, plus 4 other views. WCAG 2.0/2.1/2.2 A and AA rules plus best practices | `npm run e2e:axe`                                                                   | [e2e/axe.spec.ts](e2e/axe.spec.ts)                                                 |
+| Initial JS (entry chunk, gzip)                | 254,830 B → 69,667 B, **−72.7%**                                                                                                                      | `npm run build && npm run bundle:size`, before at commit `ef0a2b0`                  | [before](docs/metrics-bundle-before.json), [after](docs/metrics-bundle-after.json) |
+| JS until a first lesson is interactive (gzip) | 254,830 B → 224,241 B, **−12.0%**                                                                                                                     | `node scripts/first-load-js.mjs` in real Chrome                                     | [docs/metrics-first-lesson-js.json](docs/metrics-first-lesson-js.json)             |
+| Lighthouse, median of 5                       | mobile 97 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100 (performance / accessibility / best practices / SEO)                                       | `node scripts/lighthouse-local.mjs 5` on the built `dist/` served locally with gzip | [docs/metrics-lighthouse-local.json](docs/metrics-lighthouse-local.json)           |
 
 Notes on these numbers:
 
@@ -137,14 +137,14 @@ Playwright runs one lesson per module end to end (predict, run, break, answer a 
 
 ## Tech stack
 
-| Area | Tools |
-|---|---|
-| UI | React 19, TypeScript, Tailwind CSS 4, React Flow (`@xyflow/react`), framer-motion, lucide-react |
-| State | Zustand |
-| Build | Vite, rollup-plugin-visualizer |
-| Testing | Vitest, Testing Library, v8 coverage, Playwright, `@axe-core/playwright`, Lighthouse |
-| Quality | oxlint, Prettier, `tsc` typecheck |
-| Deploy config (unused so far) | `vercel.json`, GitHub Actions workflow, Lighthouse CI (`lighthouserc.json`) |
+| Area                          | Tools                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| UI                            | React 19, TypeScript, Tailwind CSS 4, React Flow (`@xyflow/react`), framer-motion, lucide-react |
+| State                         | Zustand                                                                                         |
+| Build                         | Vite, rollup-plugin-visualizer                                                                  |
+| Testing                       | Vitest, Testing Library, v8 coverage, Playwright, `@axe-core/playwright`, Lighthouse            |
+| Quality                       | oxlint, Prettier, `tsc` typecheck                                                               |
+| Deploy config (unused so far) | `vercel.json`, GitHub Actions workflow, Lighthouse CI (`lighthouserc.json`)                     |
 
 ## Limitations
 
